@@ -8,7 +8,7 @@ Find a Chinese name that carries something of your own name into Mandarin. Enter
 
 ## 中文
 
-名笺根据原名的读音和含义推荐中文姓名。按自己的习惯先填姓或先填名，两项均须填写。选择性别后，名笺会在读音、寓意相近的候选中调整用字排序。选择「非二元／不便透露」时会推荐中性名字。也可以补充自己的读音或寓意。起名过程在设备本地完成。
+名笺根据原名的读音和含义推荐中文姓名。按自己的习惯先填姓或先填名，两项均须填写。名笺会先按所选性别筛选用字，再从近音字中匹配寓意，例如男性候选里的 nà 可以用「纳」。选择「非二元／不便透露」时会推荐中性名字。也可以补充自己的读音或寓意。起名过程在设备本地完成。
 
 [打开名笺](https://createwithhao.github.io/app-ming-studio/) · [下载离线版](https://github.com/CreateWithHao/app-ming-studio/raw/refs/heads/main/Ming-Studio.html)
 

@@ -61,7 +61,8 @@
     ],
     why: ['Why this name?', '推荐理由'],
     choices: ['Suggested names', '候选名字'],
-    fewer: ['Show fewer names', '收起更多名字'],
+    more: ['Show more', '查看更多'],
+    fewer: ['Show less', '收起'],
     sourceLink: ['Name origin', '查看原名词源'],
     sound: ['Sound match', '近音对应'],
     english: ['US English reading (CMUdict)', '美式英语参考读音（CMUdict）'],
@@ -319,9 +320,6 @@
       '">' +
       esc(data.results[i].hanzi) +
       '</button>';
-    const moreLabel = lang
-      ? '查看更多（' + extra.length + '）'
-      : 'Show ' + extra.length + ' more names';
     $('result').innerHTML =
       '<div class="choices" role="group" aria-label="' +
       t('choices') +
@@ -332,7 +330,7 @@
         ? '<button type="button" id="expand-choices" aria-expanded="' +
           expanded +
           '" aria-controls="extra-choices">' +
-          (expanded ? t('fewer') : moreLabel) +
+          t(expanded ? 'fewer' : 'more') +
           svg('chevron') +
           '</button><div class="choices" id="extra-choices" role="group" aria-label="' +
           t('choices') +
@@ -576,7 +574,7 @@
             ],
             [
               '再看字义',
-              '在近音候选中匹配原义与所选特质，再结合性别调整名字用字的推荐顺序。选择「非二元／不便透露」会优先考虑中性用字。',
+              '先按所选性别筛选名字用字，再从近音字中匹配原义与所选特质。例如男性候选会避开「娜」「婉」等字。选择「非二元／不便透露」会优先考虑中性用字。',
             ],
             [
               '筛选名字',
@@ -594,7 +592,7 @@
             ],
             [
               'Look for meaning',
-              'Among sound matches we look for the meaning of your name and your chosen quality. Gender also helps rank given-name characters. Choose “Nonbinary / prefer not to say” for gender-neutral suggestions.',
+              'Your gender selection guides which given-name characters we consider. For example, masculine suggestions skip strongly feminine forms such as 娜. Among the remaining sound matches, we look for your name’s meaning and your chosen quality. Choose “Nonbinary / prefer not to say” for gender-neutral suggestions.',
             ],
             [
               'Screen combinations',

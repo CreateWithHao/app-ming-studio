@@ -127,6 +127,7 @@
 娴|xián|娴雅|refinement|grace
 婉|wǎn|温婉|gentleness|grace kindness
 娜|nà|姿态优美|graceful bearing|grace beauty
+纳|nà|接纳、包容|openness and acceptance|kindness
 姿|zī|风姿|poise|grace beauty
 美|měi|美好|beauty|beauty
 妍|yán|美好|loveliness|beauty grace
@@ -593,6 +594,12 @@
   const masculineCues = new Set(
     '朗皓晖辉哲博松岳峰岩涛航志毅勇健刚豪雄威凯杰磊',
   );
+  // Strong style markers limit which given-name characters this recommender offers.
+  // Less strongly associated characters remain available and influence ranking only.
+  const feminineForms = new Set(
+    '娜娴婉妍姿美丽芳芬芙蓉兰莲莉菊蕊梅芷茵萱珠瑶珊曼',
+  );
+  const masculineForms = new Set('雄刚磊豪');
   function styleAffinity(character, gender) {
     const leaning =
       Number(masculineCues.has(character)) -
@@ -675,6 +682,14 @@
     }
     const ranked = [];
     function add(rest, indices, additionIndex = -1) {
+      if (
+        rest.length === 2 &&
+        ((gender !== 'female' &&
+          rest.every(({ c }) => feminineCues.has(c.hanzi))) ||
+          (gender !== 'male' &&
+            rest.every(({ c }) => masculineCues.has(c.hanzi))))
+      )
+        return;
       const chars = [family.c, ...rest.map((item) => item.c)];
       const screenChars = family.c.members
         ? [...family.c.members, ...chars.slice(1)]
@@ -725,9 +740,14 @@
     }
 
     const positions = last ? [0, last] : [0];
+    const givenPool = given.filter(
+      ({ hanzi }) =>
+        (gender === 'female' || !feminineForms.has(hanzi)) &&
+        (gender === 'male' || !masculineForms.has(hanzi)),
+    );
     const meaningPool =
       !last && tags.length
-        ? given.filter((c) => c.tags.some((t) => tags.includes(t)))
+        ? givenPool.filter((c) => c.tags.some((t) => tags.includes(t)))
         : [];
     const shortlist = [];
     const used = new Set();
@@ -744,10 +764,10 @@
 
     // Screen the closest sounds first. A short or blocked syllable may need a
     // wider pool to fill the card; those suggestions follow the closer matches.
-    for (const minimum of [5, 24, given.length]) {
+    for (const minimum of [5, 24, givenPool.length]) {
       ranked.length = 0;
-      const firstChoices = near(parts[0], given, minimum);
-      const lastChoices = last ? near(parts[last], given, minimum) : [];
+      const firstChoices = near(parts[0], givenPool, minimum);
+      const lastChoices = last ? near(parts[last], givenPool, minimum) : [];
       for (const first of firstChoices) {
         if (last) {
           for (const second of lastChoices) add([first, second], positions);

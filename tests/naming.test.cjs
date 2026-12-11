@@ -37,3 +37,18 @@ test('a one-syllable given name also gets a full set of distinct choices', () =>
   assert.equal(new Set(results.map((r) => r.hanzi)).size, results.length);
   assert.ok(results.every((r) => r.characters[0].hanzi === '歐陽'));
 });
+
+test('gender screening covers sound matches, meaning additions and expanded choices', () => {
+  for (const name of ['Na', 'Nana', 'Lina']) {
+    for (const meaning of ['', 'beauty', 'flower']) {
+      const { results } = generate({ name, familyName: 'Fu', gender: 'male', meaning });
+      assert.equal(results.length, 9);
+      assert.ok(results.every((r) => r.hanzi.startsWith('傅')));
+      assert.ok(results.every((r) => !/[娜娴婉妍莉蕊]/u.test(r.hanzi.slice(1))));
+    }
+  }
+  const female = generate({ name: 'Na', familyName: '傅', gender: 'female' });
+  assert.ok(female.results.some((r) => r.hanzi === '傅娜'));
+  const male = generate({ name: 'Na', familyName: '傅', gender: 'male' });
+  assert.equal(male.results[0].hanzi, '傅纳');
+});
