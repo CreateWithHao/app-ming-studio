@@ -5,15 +5,17 @@
     brand: ['Ming Studio', '名笺'],
     create: ['Create a name', '起名'],
     formatLabel: ['Name order', '原名写法'],
-    single: ['Given name only', '仅填名或单名'],
     givenFirst: ['Given name, then family name', '名在前，姓在后'],
     familyFirst: ['Family name, then given name', '姓在前，名在后'],
     familyLabel: ['Family name', '姓'],
     familyPronLabel: ['How do you say your family name?', '姓怎么读？'],
-    familyError: [
-      'Enter your family name, or choose “Given name only”.',
-      '请填写姓，或选择“仅填名或单名”。',
-    ],
+    familyError: ['Enter your family name.', '请填写你的姓。'],
+    genderLabel: ['Gender', '性别'],
+    selectGender: ['Select gender', '请选择性别'],
+    female: ['Female', '女'],
+    male: ['Male', '男'],
+    neutral: ['Nonbinary / prefer not to say', '非二元／不便透露'],
+    genderError: ['Choose a gender option to continue.', '请选择性别选项。'],
     familyPronError: [
       'Add the sound of your family name in Latin letters.',
       '请用拉丁字母补充姓的读音。',
@@ -26,7 +28,6 @@
       'Find a Chinese name that echoes your own, in sound and meaning.',
       '从原名的读音出发，找到声音相近、寓意也合心意的中文名字。',
     ],
-    given: ['Given or sole name', '名或单名'],
     try: ['Try', '试试'],
     meaning: ['What does your name mean?', '你的名字有什么含义？'],
     optional: ['Optional', '选填'],
@@ -60,6 +61,7 @@
     ],
     why: ['Why this name?', '推荐理由'],
     choices: ['Suggested names', '候选名字'],
+    fewer: ['Show fewer names', '收起更多名字'],
     sourceLink: ['Name origin', '查看原名词源'],
     sound: ['Sound match', '近音对应'],
     english: ['US English reading (CMUdict)', '美式英语参考读音（CMUdict）'],
@@ -88,7 +90,7 @@
       'There was no close sound match expressing the selected quality.',
       '近音候选中未匹配到所选特质。',
     ],
-    nameError: ['Enter your given name to begin.', '请先填写你的原名。'],
+    nameError: ['Enter your given name.', '请填写你的名。'],
     pronError: [
       'Please add a pronunciation using Latin letters, such as so-fee-ah.',
       '请补充拉丁字母读音，例如 so-fee-ah。',
@@ -116,27 +118,32 @@
           "'": '&#39;',
         })[c],
     );
-  let request = { name: 'Moana', pronunciation: '', meaning: '', trait: '' },
+  let request = {
+      name: 'Sophia',
+      familyName: 'Wu',
+      gender: 'female',
+      order: 'given-first',
+    },
     data = NameEngine.generate(request);
   let example = true,
     index = 0,
+    expanded = false,
     errorKey = '';
   function syncNameFields() {
     const order = $('name-format').value;
     const family = $('family-field');
-    const hasFamily = order !== 'single';
-    family.hidden = !hasFamily;
-    $('family-name').required = hasFamily;
-    $('given-field').querySelector('label').textContent = t(
-      hasFamily ? 'personal' : 'given',
-    );
-    $('family-reading-field').hidden = !hasFamily;
     const fields = $('source-fields');
     if (order === 'family-first') fields.prepend(family);
     else fields.append(family);
+    for (const button of document.querySelectorAll('.examples button')) {
+      button.textContent = originalDisplayName({
+        order,
+        name: button.dataset.given,
+        familyName: button.dataset.family,
+      });
+    }
   }
   function originalDisplayName(input) {
-    if (!input.familyName) return input.name;
     const parts =
       input.order === 'family-first'
         ? [input.familyName, input.name]
@@ -151,23 +158,27 @@
         : ' ',
     );
   }
-  $('name-format').addEventListener('change', () => {
-    syncNameFields();
+  function clearError() {
     $('error').textContent = '';
     errorKey = '';
     for (const id of [
       'name',
       'family-name',
+      'gender',
       'family-reading',
       'pronunciation',
     ]) {
       $(id).removeAttribute('aria-invalid');
       $(id).removeAttribute('aria-describedby');
     }
-  });
+  }
+  $('name-format').addEventListener('change', syncNameFields);
+  $('name-form').addEventListener('input', clearError);
   function updateLanguage() {
     document.documentElement.lang = lang ? 'zh-Hans' : 'en';
-    document.title = t('brand') + (lang ? ' · 中文起名' : ' · Chinese Name Generator by Sound and Meaning');
+    document.title =
+      t('brand') +
+      (lang ? ' · 中文起名' : ' · Chinese Name Generator by Sound and Meaning');
     document
       .querySelectorAll('[data-t]')
       .forEach((el) => (el.textContent = t(el.dataset.t)));
@@ -180,11 +191,11 @@
     document
       .querySelector('.view-switch')
       .setAttribute('aria-label', t('brand'));
-    $('family-name').placeholder = lang ? '例如 Tanaka' : 'e.g. Tanaka';
+    $('family-name').placeholder = lang ? '例如 Wu' : 'e.g. Wu';
     $('family-reading').placeholder = lang
       ? '例如 tah-nah-kah'
       : 'e.g. tah-nah-kah';
-    $('name').placeholder = lang ? '例如 Moana' : 'e.g. Moana';
+    $('name').placeholder = lang ? '例如 Sophia' : 'e.g. Sophia';
     $('meaning').placeholder = lang
       ? '中／英文，例如：智慧、光明'
       : 'In English or Chinese, e.g. wisdom';
@@ -295,23 +306,42 @@
     const pairing = r.soundPairs
       .map((p) => esc(p.from) + ' → ' + esc(p.to))
       .join(' · ');
+    const leading = data.results.slice(0, 3).map((_, i) => i);
+    if (!expanded && index >= 3) leading[2] = index;
+    const extra = data.results
+      .map((_, i) => i)
+      .filter((i) => !leading.includes(i));
+    const choice = (i) =>
+      '<button type="button" data-index="' +
+      i +
+      '" lang="zh-Hans" aria-pressed="' +
+      (i === index) +
+      '">' +
+      esc(data.results[i].hanzi) +
+      '</button>';
+    const moreLabel = lang
+      ? '查看更多（' + extra.length + '）'
+      : 'Show ' + extra.length + ' more names';
     $('result').innerHTML =
       '<div class="choices" role="group" aria-label="' +
       t('choices') +
       '">' +
-      data.results
-        .map(
-          (result, i) =>
-            '<button type="button" data-index="' +
-            i +
-            '" lang="zh-Hans" aria-pressed="' +
-            (i === index) +
-            '">' +
-            esc(result.hanzi) +
-            '</button>',
-        )
-        .join('') +
+      leading.map(choice).join('') +
       '</div>' +
+      (extra.length
+        ? '<button type="button" id="expand-choices" aria-expanded="' +
+          expanded +
+          '" aria-controls="extra-choices">' +
+          (expanded ? t('fewer') : moreLabel) +
+          svg('chevron') +
+          '</button><div class="choices" id="extra-choices" role="group" aria-label="' +
+          t('choices') +
+          '"' +
+          (expanded ? '' : ' hidden') +
+          '>' +
+          extra.map(choice).join('') +
+          '</div>'
+        : '') +
       '<div class="nameplate" aria-label="' +
       esc(r.hanzi) +
       '">' +
@@ -409,21 +439,25 @@
     const order = $('name-format').value;
     const next = {
       order,
-      familyName: order === 'single' ? '' : $('family-name').value.trim(),
-      familyPronunciation:
-        order === 'single' ? '' : $('family-reading').value.trim(),
+      familyName: $('family-name').value.trim(),
+      familyPronunciation: $('family-reading').value.trim(),
       name: $('name').value.trim(),
+      gender: $('gender').value,
       pronunciation: $('pronunciation').value.trim(),
       meaning: $('meaning').value.trim(),
       trait: $('trait').value,
     };
-    const output =
-      order !== 'single' && !next.familyName
-        ? { error: 'familyName' }
-        : NameEngine.generate(next);
+    // Report missing required fields in the order they appear on screen.
+    const required =
+      order === 'family-first'
+        ? ['familyName', 'name', 'gender']
+        : ['name', 'familyName', 'gender'];
+    const missing = required.find((key) => !next[key]);
+    const output = missing ? { error: missing } : NameEngine.generate(next);
     const errors = {
       name: ['nameError', 'name'],
       familyName: ['familyError', 'family-name'],
+      gender: ['genderError', 'gender'],
       familyPronunciation: ['familyPronError', 'family-reading'],
       pronunciation: ['pronError', 'pronunciation'],
     };
@@ -445,6 +479,7 @@
     data = output;
     example = false;
     index = 0;
+    expanded = false;
     render();
     $('announce').textContent = t('ready') + ' ' + data.results[0].hanzi;
     showView($('card-tab'));
@@ -458,14 +493,14 @@
   });
   document.querySelector('.examples').addEventListener('click', (e) => {
     if (e.target.tagName !== 'BUTTON') return;
-    $('name-format').value = 'single';
-    syncNameFields();
-    $('family-name').value = '';
+    $('family-name').value = e.target.dataset.family;
     $('family-reading').value = '';
-    $('name').value = e.target.textContent;
+    $('name').value = e.target.dataset.given;
     $('pronunciation').value = '';
     $('meaning').value = '';
-    generate();
+    clearError();
+    if (!$('gender').value) $('gender').focus();
+    else document.querySelector('.generate').focus();
   });
   $('lang').addEventListener('click', () => {
     lang = 1 - lang;
@@ -478,6 +513,12 @@
     const button = e.target.closest('button');
     if (!button) return;
     const r = data.results[index];
+    if (button.id === 'expand-choices') {
+      expanded = !expanded;
+      render();
+      $('expand-choices').focus({ preventScroll: true });
+      return;
+    }
     if (button.dataset.index !== undefined) {
       index = Number(button.dataset.index);
       render();
@@ -531,11 +572,11 @@
         ? [
             [
               '先听读音',
-              '分别填写姓和名时，姓和名各自匹配；中文候选统一姓在前。只填名时，从原名的参考读音或你填写的读音中提取音节，再寻找普通话读音相近的姓和名。多音节原名会取其中一部分。',
+              '按你习惯的顺序填写姓和名。分别匹配两者的读音，生成的中文姓名统一姓在前。较长的原名会选取部分音节。',
             ],
             [
               '再看字义',
-              '在近音候选中，优先匹配原义，再考虑你选择的特质。资料库有多种解释的原名，可由你补充具体含义。',
+              '在近音候选中匹配原义与所选特质，再结合性别调整名字用字的推荐顺序。选择「非二元／不便透露」会优先考虑中性用字。',
             ],
             [
               '筛选名字',
@@ -549,11 +590,11 @@
         : [
             [
               'Start with sound',
-              'When you enter both parts, we match your family name and given name separately. Chinese suggestions put the family name first. With a given name alone, we match parts of your suggested or supplied pronunciation to Mandarin surname and given-name syllables. Longer names may contribute only a few sounds.',
+              'Enter your family name and given name in the order you use. We match their sounds separately and put the family name first in Chinese. Longer names may contribute only a few sounds.',
             ],
             [
               'Look for meaning',
-              'Within that sound shortlist, we look for a link to your original meaning, then your preferred quality. You can supply a meaning for an ambiguous name.',
+              'Among sound matches we look for the meaning of your name and your chosen quality. Gender also helps rank given-name characters. Choose “Nonbinary / prefer not to say” for gender-neutral suggestions.',
             ],
             [
               'Screen combinations',

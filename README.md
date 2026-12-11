@@ -1,18 +1,18 @@
 # Ming Studio · 名笺
 
-Find a Chinese name that carries something of your own name into Mandarin. Enter a given name, or add your family name in the order you use. You can supply your pronunciation and explain what your name means to you. Suggestions are generated on your device.
+Find a Chinese name that carries something of your own name into Mandarin. Enter both your given name and family name in the order you use, then choose a gender option. For gender-neutral suggestions, choose the nonbinary / prefer not to say option. You can also supply your pronunciation and explain what your name means to you. Suggestions are generated on your device.
 
 [Find my Chinese name](https://createwithhao.github.io/app-ming-studio/) · [Download the offline edition](https://github.com/CreateWithHao/app-ming-studio/raw/refs/heads/main/Ming-Studio.html)
 
-**Try Moana.** With the default settings, the first suggestion is **莫安澜** (*Mò Ānlán*). 莫 is the family name. 安 means “peace”, and 澜 means “great waves”, echoing the original name’s meaning of “ocean”. Switch between the suggestions to see how the sounds and meanings change. Each card includes pinyin, a character-by-character explanation and Mandarin audio when your device has a compatible voice.
+**Try Sophia Wu.** Enter *Sophia* as the given name and *Wu* as the family name. Choose Female and the first suggestion is 吴颂安 (*Wú Sòng’ān*). Three names are shown initially. Expand the list to compare all nine. Each card includes pinyin, a character-by-character explanation and Mandarin audio when your device has a compatible voice.
 
 ## 中文
 
-名笺根据原名的读音和含义，为你推荐中文姓名。可以只填名，也可以按自己的习惯先填姓或先填名。遇到同一个名字有多种读音或寓意时，可以补充你自己的解释。起名过程在设备本地完成。
+名笺根据原名的读音和含义推荐中文姓名。按自己的习惯先填姓或先填名，两项均须填写。选择性别后，名笺会在读音、寓意相近的候选中调整用字排序。选择「非二元／不便透露」时会推荐中性名字。也可以补充自己的读音或寓意。起名过程在设备本地完成。
 
 [打开名笺](https://createwithhao.github.io/app-ming-studio/) · [下载离线版](https://github.com/CreateWithHao/app-ming-studio/raw/refs/heads/main/Ming-Studio.html)
 
-**试试 Moana**。默认设置下，首个候选是 **莫安澜**（Mò Ānlán）。「莫」作姓，「安」取平安之意，「澜」呼应原名中的“大海”。在姓名卡顶部切换候选，可以比较各个名字的拼音、用字和推荐理由。设备装有兼容的普通话语音时，还可以试听。
+**试试 Sophia Wu**。名填 Sophia，姓填 Wu，选择「女」后，首选为「吴颂安」（Wú Sòng’ān）。姓名卡默认显示三个候选，展开后可比较全部九个名字的拼音、字义和推荐理由。设备装有兼容的普通话语音时，还可以试听。
 
 ## Run locally · 本地运行
 

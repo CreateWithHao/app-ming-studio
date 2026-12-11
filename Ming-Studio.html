@@ -337,6 +337,7 @@ input::placeholder {
 .examples {
   display: flex;
   gap: 4px;
+  flex-wrap: wrap;
   align-items: center;
   margin: 2px 0 8px;
   font-size: 12px;
@@ -518,6 +519,23 @@ dialog a {
   flex-wrap: wrap;
   justify-content: center;
   margin-bottom: 8px;
+}
+#expand-choices {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: -6px auto 2px;
+  padding: 4px 10px;
+  font-size: 13px;
+  color: var(--muted);
+  text-shadow: inherit;
+}
+#expand-choices .icon {
+  width: 14px;
+}
+#expand-choices[aria-expanded='true'] .icon {
+  transform: rotate(180deg);
 }
 .choices button {
   border: 1px solid var(--line);
@@ -718,6 +736,9 @@ dialog p {
 #source-fields > div {
   min-width: 0;
 }
+.gender-line {
+  margin: 7px 0 0;
+}
 .extra input,
 .extra select {
   margin-bottom: 10px;
@@ -863,6 +884,12 @@ dialog p {
   .char-badge {
     background: #ffffff18;
   }
+  #expand-choices {
+    background: #182520b8;
+    color: #fffdf6;
+    border-radius: 3px;
+    margin-block: 0 8px;
+  }
   .choices button {
     background: #1825208c;
     border-color: #f4f3df99;
@@ -988,7 +1015,6 @@ dialog p {
             <div class="format-line">
               <label for="name-format" data-t="formatLabel">Name order</label>
               <select id="name-format">
-                <option value="single" data-t="single">Given name only</option>
                 <option value="given-first" data-t="givenFirst">
                   Given name, then family name
                 </option>
@@ -999,19 +1025,19 @@ dialog p {
             </div>
             <div id="source-fields">
               <div id="given-field">
-                <label for="name" data-t="given">Your given name</label>
+                <label for="name" data-t="personal">Given name</label>
                 <input
                   id="name"
                   name="name"
                   type="text"
                   autocomplete="given-name"
                   maxlength="100"
-                  placeholder="e.g. Moana"
+                  placeholder="e.g. Sophia"
                   dir="auto"
                   required
                 />
               </div>
-              <div id="family-field" hidden>
+              <div id="family-field">
                 <label for="family-name" data-t="familyLabel"
                   >Family name</label
                 >
@@ -1021,8 +1047,18 @@ dialog p {
                   autocomplete="family-name"
                   maxlength="100"
                   dir="auto"
+                  required
                 />
               </div>
+            </div>
+            <div class="format-line gender-line">
+              <label for="gender" data-t="genderLabel">Gender</label>
+              <select id="gender" name="gender" required>
+                <option value="" disabled selected data-t="selectGender">Select gender</option>
+                <option value="female" data-t="female">Female</option>
+                <option value="male" data-t="male">Male</option>
+                <option value="neutral" data-t="neutral">Nonbinary / prefer not to say</option>
+              </select>
             </div>
             <details id="tuning">
               <summary>
@@ -1057,7 +1093,7 @@ dialog p {
                   Write the sounds in Latin letters. Separate syllables with
                   hyphens.
                 </p>
-                <div id="family-reading-field" hidden>
+                <div>
                   <label for="family-reading" data-t="familyPronLabel"
                     >How do you say your family name?</label
                   >
@@ -1080,9 +1116,9 @@ dialog p {
                 </select>
                 <div class="examples">
                   <span data-t="try">Try</span
-                  ><button type="button">Moana</button
-                  ><button type="button">Noor</button
-                  ><button type="button">Akira</button>
+                  ><button type="button" data-given="Sophia" data-family="Wu">Sophia Wu</button
+                  ><button type="button" data-given="Noor" data-family="Malik">Noor Malik</button
+                  ><button type="button" data-given="Akira" data-family="Tanaka">Akira Tanaka</button>
                 </div>
               </div>
             </details>
@@ -6047,7 +6083,6 @@ globalThis.EnglishReadings = {
     });
   }
   const surnames = readSurnames(surnameRows);
-  // Additional surnames are used only when the person supplies a family name.
   const extraSurnames = readSurnames(`王 wáng
 张 zhāng
 刘 liú
@@ -6310,7 +6345,7 @@ globalThis.EnglishReadings = {
   for (const character of [...familySurnames, ...given])
     character.sound = phones(character.pinyin, true);
 
-  function near(segment, pool) {
+  function near(segment, pool, minimum = 5) {
     const target = phones(segment, false);
     const ranked = pool
       .map((c) => ({ c, score: similarity(target, c.sound) }))
@@ -6319,7 +6354,7 @@ globalThis.EnglishReadings = {
     const credible = ranked.filter(
       (row) => row.score >= ranked[0].score - 0.195,
     );
-    return ranked.slice(0, Math.min(20, Math.max(5, credible.length)));
+    return ranked.slice(0, Math.max(minimum, Math.min(20, credible.length)));
   }
 
   // Exact characters and tone-independent syllable sequences screened in Mandarin.
@@ -6357,11 +6392,28 @@ globalThis.EnglishReadings = {
     ),
   );
 
+  // Editorial cues from conventional given names. Unmarked characters suit any style.
+  // Score the spelling rather than assigning a gender to a meaning or a quality.
+  const feminineCues = new Set(
+    '恬怡晴慧颖娴婉娜妍丽芳芬菲芙蓉兰莲莉蕊芷茵萱琳瑶珊韵曼',
+  );
+  const masculineCues = new Set(
+    '朗皓晖辉哲博松岳峰岩涛航志毅勇健刚豪雄威凯杰磊',
+  );
+  function styleAffinity(character, gender) {
+    const leaning =
+      Number(masculineCues.has(character)) -
+      Number(feminineCues.has(character));
+    if (gender === 'neutral') return -Math.abs(leaning);
+    return gender === 'male' ? leaning : -leaning;
+  }
+
   function generate({
     name = '',
     pronunciation = '',
     familyName = '',
     familyPronunciation = '',
+    gender = '',
     meaning = '',
     trait = '',
   } = {}) {
@@ -6393,21 +6445,24 @@ globalThis.EnglishReadings = {
       results: [],
     };
     if (!key || !/\p{L}/u.test(key)) return { ...output, error: 'name' };
+    const suppliedFamily = familyName.normalize('NFKC').trim();
+    if (!/\p{L}/u.test(suppliedFamily))
+      return { ...output, error: 'familyName' };
+    if (!['male', 'female', 'neutral'].includes(gender))
+      return { ...output, error: 'gender' };
     if (!parts.length || !parts.every((p) => /[aeiouy]/.test(p)))
       return { ...output, error: 'pronunciation' };
 
     const tags = userMeaning ? semanticTags(userMeaning) : entry?.tags || [];
     const last = parts.length - 1;
-    const middle = Math.floor(last / 2);
-    const suppliedFamily = familyName.normalize('NFKC').trim();
     const fixed = familyByHanzi.get(suppliedFamily);
-    let surnamePool;
+    let family;
     if (fixed) {
-      surnamePool = [{ c: fixed, score: 1 }];
+      family = { c: fixed, score: 1 };
       output.familyReading = fixed.pinyin;
       output.familyReadingSource = 'hanzi';
       output.familyAnchor = fixed.pinyin;
-    } else if (suppliedFamily) {
+    } else {
       const suppliedReading = familyPronunciation.trim();
       const words = suppliedReading
         ? [suppliedReading]
@@ -6423,44 +6478,10 @@ globalThis.EnglishReadings = {
       output.familyReading = familyParts.join('-');
       output.familyReadingSource = suppliedReading ? 'user' : 'estimated';
       output.familyAnchor = familyParts[0];
-      surnamePool = near(output.familyAnchor, familySurnames);
-    } else {
-      surnamePool =
-        parts.length === 1
-          ? [surnames[1], surnames[0], surnames[2]].map((c, i) => ({
-              c,
-              score: 0.92 - i * 0.008,
-            }))
-          : near(parts[0], surnames);
-    }
-    // Common transcriptions break close surname ties.
-    const conventional = {
-      so: '苏',
-      soh: '苏',
-      soo: '苏',
-      lee: '李',
-      loo: '卢',
-      moh: '莫',
-      ah: '安',
-      ma: '马',
-      mah: '马',
-      mee: '米',
-      meeah: '米',
-    };
-    if (!suppliedFamily && conventional[parts[0]] && parts.length > 1) {
-      const item = surnamePool.find(
-        (x) => x.c.hanzi === conventional[parts[0]],
-      );
-      if (item) item.score += 0.18;
-    }
-
-    const candidateSets = new Map();
-    function candidates(i) {
-      if (!candidateSets.has(i)) candidateSets.set(i, near(parts[i], given));
-      return candidateSets.get(i);
+      family = near(output.familyAnchor, familySurnames)[0];
     }
     const ranked = [];
-    function add(family, rest, indices, additionIndex = -1) {
+    function add(rest, indices, additionIndex = -1) {
       const chars = [family.c, ...rest.map((item) => item.c)];
       const screenChars = family.c.members
         ? [...family.c.members, ...chars.slice(1)]
@@ -6486,12 +6507,18 @@ globalThis.EnglishReadings = {
         .slice(1)
         .map((c) => c.hanzi)
         .join('');
+      const style =
+        rest.reduce(
+          (sum, item) => sum + styleAffinity(item.c.hanzi, gender),
+          0,
+        ) / rest.length;
       const score =
         soundScore +
         (matchedMeaning ? 0.24 : 0) +
         Math.min(2, matchedTags.length) * 0.012 +
         (matchedTrait ? 0.075 : 0) +
         cadence * 0.008 +
+        style * 0.046 +
         (pairs.has(pair) ? 0.062 : 0) -
         (additionIndex !== -1 ? 0.086 + (parts.length > 2 ? 0.034 : 0) : 0);
       ranked.push({
@@ -6504,43 +6531,11 @@ globalThis.EnglishReadings = {
       });
     }
 
-    const positions =
-      suppliedFamily && last > 0
-        ? [0, last]
-        : parts.length >= 3
-          ? [middle, last]
-          : [last];
-    // A supplied surname leaves both given-name slots available for the source name.
-    // Keep both endpoint syllables instead of replacing one with a meaning character.
-    const shortAnchors =
-      suppliedFamily && last > 0 ? [] : [...new Set(positions)];
-    const meaningPool = tags.length
-      ? given.filter((c) => c.tags.some((t) => tags.includes(t)))
-      : [];
-    for (const family of surnamePool) {
-      for (const first of candidates(positions[0])) {
-        if (positions.length === 2) {
-          for (const second of candidates(last))
-            add(family, [first, second], positions);
-        } else add(family, [first], positions);
-      }
-      // Retain a close sound and add a separate meaning character where direct matches fail.
-      for (const i of shortAnchors) {
-        for (const soundChar of candidates(i).slice(0, 5)) {
-          if (soundChar.c.tags.some((t) => tags.includes(t))) continue;
-          for (const c of meaningPool) {
-            const extra = { c };
-            add(family, [extra, soundChar], [i], 0);
-            add(family, [soundChar, extra], [i], 1);
-          }
-        }
-      }
-    }
-    ranked.sort((a, b) => {
-      const direct = (row) =>
-        Number(row.matchedMeaning && row.additionIndex === -1);
-      return direct(b) - direct(a) || b.score - a.score;
-    });
+    const positions = last ? [0, last] : [0];
+    const meaningPool =
+      !last && tags.length
+        ? given.filter((c) => c.tags.some((t) => tags.includes(t)))
+        : [];
     const shortlist = [];
     const used = new Set();
     function select(row) {
@@ -6549,21 +6544,42 @@ globalThis.EnglishReadings = {
         .map((c) => c.hanzi)
         .sort()
         .join('');
-      if (used.has(key)) return false;
+      if (used.has(key)) return;
       used.add(key);
       shortlist.push(row);
-      return true;
     }
-    const directMeaning = ranked.some(
-      (row) => row.matchedMeaning && row.additionIndex === -1,
-    );
-    if (!directMeaning && meaningPool.length) {
-      const phonetic = ranked.find((row) => row.additionIndex === -1);
-      if (phonetic) select(phonetic);
-    }
-    for (const row of ranked) {
-      select(row);
-      if (shortlist.length === 3) break;
+
+    // Screen the closest sounds first. A short or blocked syllable may need a
+    // wider pool to fill the card; those suggestions follow the closer matches.
+    for (const minimum of [5, 24, given.length]) {
+      ranked.length = 0;
+      const firstChoices = near(parts[0], given, minimum);
+      const lastChoices = last ? near(parts[last], given, minimum) : [];
+      for (const first of firstChoices) {
+        if (last) {
+          for (const second of lastChoices) add([first, second], positions);
+        } else add([first], positions);
+      }
+      // One source syllable can supply a sound anchor and leave room for its meaning.
+      for (const soundChar of firstChoices.slice(0, 5)) {
+        if (soundChar.c.tags.some((t) => tags.includes(t))) continue;
+        for (const c of meaningPool) {
+          add([{ c }, soundChar], positions, 0);
+          add([soundChar, { c }], positions, 1);
+        }
+      }
+      const direct = (row) =>
+        Number(row.matchedMeaning && row.additionIndex === -1);
+      ranked.sort((a, b) => direct(b) - direct(a) || b.score - a.score);
+      if (!shortlist.length && meaningPool.length && !ranked.some(direct)) {
+        const phonetic = ranked.find((row) => row.additionIndex === -1);
+        if (phonetic) select(phonetic);
+      }
+      for (const row of ranked) {
+        select(row);
+        if (shortlist.length === 9) break;
+      }
+      if (shortlist.length === 9) break;
     }
     for (const row of shortlist) {
       const { chars, additionIndex } = row;
@@ -6581,10 +6597,8 @@ globalThis.EnglishReadings = {
         from: parts[idx],
         to: anchorReadings[i],
       }));
-      if (suppliedFamily && !fixed)
+      if (!fixed)
         soundPairs.unshift({ from: output.familyAnchor, to: nameParts[0] });
-      else if (!suppliedFamily && parts.length > 1)
-        soundPairs.unshift({ from: parts[0], to: nameParts[0] });
       output.results.push({
         hanzi,
         pinyin: upper(nameParts[0]) + ' ' + upper(givenPinyin),
@@ -6603,11 +6617,7 @@ globalThis.EnglishReadings = {
           .map((c) => c.hanzi),
         meaningAddition:
           additionIndex === -1 ? '' : chars[1 + additionIndex].hanzi,
-        omittedSounds: parts.filter(
-          (_, i) =>
-            !(!suppliedFamily && i === 0 && parts.length > 1) &&
-            !row.indices.includes(i),
-        ),
+        omittedSounds: parts.filter((_, i) => !row.indices.includes(i)),
       });
     }
     if (!output.results.length) output.error = 'pronunciation';
@@ -8101,15 +8111,17 @@ globalThis.MingPhotos = [
     brand: ['Ming Studio', '名笺'],
     create: ['Create a name', '起名'],
     formatLabel: ['Name order', '原名写法'],
-    single: ['Given name only', '仅填名或单名'],
     givenFirst: ['Given name, then family name', '名在前，姓在后'],
     familyFirst: ['Family name, then given name', '姓在前，名在后'],
     familyLabel: ['Family name', '姓'],
     familyPronLabel: ['How do you say your family name?', '姓怎么读？'],
-    familyError: [
-      'Enter your family name, or choose “Given name only”.',
-      '请填写姓，或选择“仅填名或单名”。',
-    ],
+    familyError: ['Enter your family name.', '请填写你的姓。'],
+    genderLabel: ['Gender', '性别'],
+    selectGender: ['Select gender', '请选择性别'],
+    female: ['Female', '女'],
+    male: ['Male', '男'],
+    neutral: ['Nonbinary / prefer not to say', '非二元／不便透露'],
+    genderError: ['Choose a gender option to continue.', '请选择性别选项。'],
     familyPronError: [
       'Add the sound of your family name in Latin letters.',
       '请用拉丁字母补充姓的读音。',
@@ -8122,7 +8134,6 @@ globalThis.MingPhotos = [
       'Find a Chinese name that echoes your own, in sound and meaning.',
       '从原名的读音出发，找到声音相近、寓意也合心意的中文名字。',
     ],
-    given: ['Given or sole name', '名或单名'],
     try: ['Try', '试试'],
     meaning: ['What does your name mean?', '你的名字有什么含义？'],
     optional: ['Optional', '选填'],
@@ -8156,6 +8167,7 @@ globalThis.MingPhotos = [
     ],
     why: ['Why this name?', '推荐理由'],
     choices: ['Suggested names', '候选名字'],
+    fewer: ['Show fewer names', '收起更多名字'],
     sourceLink: ['Name origin', '查看原名词源'],
     sound: ['Sound match', '近音对应'],
     english: ['US English reading (CMUdict)', '美式英语参考读音（CMUdict）'],
@@ -8184,7 +8196,7 @@ globalThis.MingPhotos = [
       'There was no close sound match expressing the selected quality.',
       '近音候选中未匹配到所选特质。',
     ],
-    nameError: ['Enter your given name to begin.', '请先填写你的原名。'],
+    nameError: ['Enter your given name.', '请填写你的名。'],
     pronError: [
       'Please add a pronunciation using Latin letters, such as so-fee-ah.',
       '请补充拉丁字母读音，例如 so-fee-ah。',
@@ -8212,27 +8224,32 @@ globalThis.MingPhotos = [
           "'": '&#39;',
         })[c],
     );
-  let request = { name: 'Moana', pronunciation: '', meaning: '', trait: '' },
+  let request = {
+      name: 'Sophia',
+      familyName: 'Wu',
+      gender: 'female',
+      order: 'given-first',
+    },
     data = NameEngine.generate(request);
   let example = true,
     index = 0,
+    expanded = false,
     errorKey = '';
   function syncNameFields() {
     const order = $('name-format').value;
     const family = $('family-field');
-    const hasFamily = order !== 'single';
-    family.hidden = !hasFamily;
-    $('family-name').required = hasFamily;
-    $('given-field').querySelector('label').textContent = t(
-      hasFamily ? 'personal' : 'given',
-    );
-    $('family-reading-field').hidden = !hasFamily;
     const fields = $('source-fields');
     if (order === 'family-first') fields.prepend(family);
     else fields.append(family);
+    for (const button of document.querySelectorAll('.examples button')) {
+      button.textContent = originalDisplayName({
+        order,
+        name: button.dataset.given,
+        familyName: button.dataset.family,
+      });
+    }
   }
   function originalDisplayName(input) {
-    if (!input.familyName) return input.name;
     const parts =
       input.order === 'family-first'
         ? [input.familyName, input.name]
@@ -8247,23 +8264,27 @@ globalThis.MingPhotos = [
         : ' ',
     );
   }
-  $('name-format').addEventListener('change', () => {
-    syncNameFields();
+  function clearError() {
     $('error').textContent = '';
     errorKey = '';
     for (const id of [
       'name',
       'family-name',
+      'gender',
       'family-reading',
       'pronunciation',
     ]) {
       $(id).removeAttribute('aria-invalid');
       $(id).removeAttribute('aria-describedby');
     }
-  });
+  }
+  $('name-format').addEventListener('change', syncNameFields);
+  $('name-form').addEventListener('input', clearError);
   function updateLanguage() {
     document.documentElement.lang = lang ? 'zh-Hans' : 'en';
-    document.title = t('brand') + (lang ? ' · 中文起名' : ' · Chinese Name Generator by Sound and Meaning');
+    document.title =
+      t('brand') +
+      (lang ? ' · 中文起名' : ' · Chinese Name Generator by Sound and Meaning');
     document
       .querySelectorAll('[data-t]')
       .forEach((el) => (el.textContent = t(el.dataset.t)));
@@ -8276,11 +8297,11 @@ globalThis.MingPhotos = [
     document
       .querySelector('.view-switch')
       .setAttribute('aria-label', t('brand'));
-    $('family-name').placeholder = lang ? '例如 Tanaka' : 'e.g. Tanaka';
+    $('family-name').placeholder = lang ? '例如 Wu' : 'e.g. Wu';
     $('family-reading').placeholder = lang
       ? '例如 tah-nah-kah'
       : 'e.g. tah-nah-kah';
-    $('name').placeholder = lang ? '例如 Moana' : 'e.g. Moana';
+    $('name').placeholder = lang ? '例如 Sophia' : 'e.g. Sophia';
     $('meaning').placeholder = lang
       ? '中／英文，例如：智慧、光明'
       : 'In English or Chinese, e.g. wisdom';
@@ -8391,23 +8412,42 @@ globalThis.MingPhotos = [
     const pairing = r.soundPairs
       .map((p) => esc(p.from) + ' → ' + esc(p.to))
       .join(' · ');
+    const leading = data.results.slice(0, 3).map((_, i) => i);
+    if (!expanded && index >= 3) leading[2] = index;
+    const extra = data.results
+      .map((_, i) => i)
+      .filter((i) => !leading.includes(i));
+    const choice = (i) =>
+      '<button type="button" data-index="' +
+      i +
+      '" lang="zh-Hans" aria-pressed="' +
+      (i === index) +
+      '">' +
+      esc(data.results[i].hanzi) +
+      '</button>';
+    const moreLabel = lang
+      ? '查看更多（' + extra.length + '）'
+      : 'Show ' + extra.length + ' more names';
     $('result').innerHTML =
       '<div class="choices" role="group" aria-label="' +
       t('choices') +
       '">' +
-      data.results
-        .map(
-          (result, i) =>
-            '<button type="button" data-index="' +
-            i +
-            '" lang="zh-Hans" aria-pressed="' +
-            (i === index) +
-            '">' +
-            esc(result.hanzi) +
-            '</button>',
-        )
-        .join('') +
+      leading.map(choice).join('') +
       '</div>' +
+      (extra.length
+        ? '<button type="button" id="expand-choices" aria-expanded="' +
+          expanded +
+          '" aria-controls="extra-choices">' +
+          (expanded ? t('fewer') : moreLabel) +
+          svg('chevron') +
+          '</button><div class="choices" id="extra-choices" role="group" aria-label="' +
+          t('choices') +
+          '"' +
+          (expanded ? '' : ' hidden') +
+          '>' +
+          extra.map(choice).join('') +
+          '</div>'
+        : '') +
       '<div class="nameplate" aria-label="' +
       esc(r.hanzi) +
       '">' +
@@ -8505,21 +8545,25 @@ globalThis.MingPhotos = [
     const order = $('name-format').value;
     const next = {
       order,
-      familyName: order === 'single' ? '' : $('family-name').value.trim(),
-      familyPronunciation:
-        order === 'single' ? '' : $('family-reading').value.trim(),
+      familyName: $('family-name').value.trim(),
+      familyPronunciation: $('family-reading').value.trim(),
       name: $('name').value.trim(),
+      gender: $('gender').value,
       pronunciation: $('pronunciation').value.trim(),
       meaning: $('meaning').value.trim(),
       trait: $('trait').value,
     };
-    const output =
-      order !== 'single' && !next.familyName
-        ? { error: 'familyName' }
-        : NameEngine.generate(next);
+    // Report missing required fields in the order they appear on screen.
+    const required =
+      order === 'family-first'
+        ? ['familyName', 'name', 'gender']
+        : ['name', 'familyName', 'gender'];
+    const missing = required.find((key) => !next[key]);
+    const output = missing ? { error: missing } : NameEngine.generate(next);
     const errors = {
       name: ['nameError', 'name'],
       familyName: ['familyError', 'family-name'],
+      gender: ['genderError', 'gender'],
       familyPronunciation: ['familyPronError', 'family-reading'],
       pronunciation: ['pronError', 'pronunciation'],
     };
@@ -8541,6 +8585,7 @@ globalThis.MingPhotos = [
     data = output;
     example = false;
     index = 0;
+    expanded = false;
     render();
     $('announce').textContent = t('ready') + ' ' + data.results[0].hanzi;
     showView($('card-tab'));
@@ -8554,14 +8599,14 @@ globalThis.MingPhotos = [
   });
   document.querySelector('.examples').addEventListener('click', (e) => {
     if (e.target.tagName !== 'BUTTON') return;
-    $('name-format').value = 'single';
-    syncNameFields();
-    $('family-name').value = '';
+    $('family-name').value = e.target.dataset.family;
     $('family-reading').value = '';
-    $('name').value = e.target.textContent;
+    $('name').value = e.target.dataset.given;
     $('pronunciation').value = '';
     $('meaning').value = '';
-    generate();
+    clearError();
+    if (!$('gender').value) $('gender').focus();
+    else document.querySelector('.generate').focus();
   });
   $('lang').addEventListener('click', () => {
     lang = 1 - lang;
@@ -8574,6 +8619,12 @@ globalThis.MingPhotos = [
     const button = e.target.closest('button');
     if (!button) return;
     const r = data.results[index];
+    if (button.id === 'expand-choices') {
+      expanded = !expanded;
+      render();
+      $('expand-choices').focus({ preventScroll: true });
+      return;
+    }
     if (button.dataset.index !== undefined) {
       index = Number(button.dataset.index);
       render();
@@ -8627,11 +8678,11 @@ globalThis.MingPhotos = [
         ? [
             [
               '先听读音',
-              '分别填写姓和名时，姓和名各自匹配；中文候选统一姓在前。只填名时，从原名的参考读音或你填写的读音中提取音节，再寻找普通话读音相近的姓和名。多音节原名会取其中一部分。',
+              '按你习惯的顺序填写姓和名。分别匹配两者的读音，生成的中文姓名统一姓在前。较长的原名会选取部分音节。',
             ],
             [
               '再看字义',
-              '在近音候选中，优先匹配原义，再考虑你选择的特质。资料库有多种解释的原名，可由你补充具体含义。',
+              '在近音候选中匹配原义与所选特质，再结合性别调整名字用字的推荐顺序。选择「非二元／不便透露」会优先考虑中性用字。',
             ],
             [
               '筛选名字',
@@ -8645,11 +8696,11 @@ globalThis.MingPhotos = [
         : [
             [
               'Start with sound',
-              'When you enter both parts, we match your family name and given name separately. Chinese suggestions put the family name first. With a given name alone, we match parts of your suggested or supplied pronunciation to Mandarin surname and given-name syllables. Longer names may contribute only a few sounds.',
+              'Enter your family name and given name in the order you use. We match their sounds separately and put the family name first in Chinese. Longer names may contribute only a few sounds.',
             ],
             [
               'Look for meaning',
-              'Within that sound shortlist, we look for a link to your original meaning, then your preferred quality. You can supply a meaning for an ambiguous name.',
+              'Among sound matches we look for the meaning of your name and your chosen quality. Gender also helps rank given-name characters. Choose “Nonbinary / prefer not to say” for gender-neutral suggestions.',
             ],
             [
               'Screen combinations',

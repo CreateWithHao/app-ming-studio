@@ -314,6 +314,7 @@ input::placeholder {
 .examples {
   display: flex;
   gap: 4px;
+  flex-wrap: wrap;
   align-items: center;
   margin: 2px 0 8px;
   font-size: 12px;
@@ -495,6 +496,23 @@ dialog a {
   flex-wrap: wrap;
   justify-content: center;
   margin-bottom: 8px;
+}
+#expand-choices {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: -6px auto 2px;
+  padding: 4px 10px;
+  font-size: 13px;
+  color: var(--muted);
+  text-shadow: inherit;
+}
+#expand-choices .icon {
+  width: 14px;
+}
+#expand-choices[aria-expanded='true'] .icon {
+  transform: rotate(180deg);
 }
 .choices button {
   border: 1px solid var(--line);
@@ -695,6 +713,9 @@ dialog p {
 #source-fields > div {
   min-width: 0;
 }
+.gender-line {
+  margin: 7px 0 0;
+}
 .extra input,
 .extra select {
   margin-bottom: 10px;
@@ -839,6 +860,12 @@ dialog p {
   }
   .char-badge {
     background: #ffffff18;
+  }
+  #expand-choices {
+    background: #182520b8;
+    color: #fffdf6;
+    border-radius: 3px;
+    margin-block: 0 8px;
   }
   .choices button {
     background: #1825208c;

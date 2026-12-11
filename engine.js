@@ -276,7 +276,6 @@
     });
   }
   const surnames = readSurnames(surnameRows);
-  // Additional surnames are used only when the person supplies a family name.
   const extraSurnames = readSurnames(`王 wáng
 张 zhāng
 刘 liú
@@ -539,7 +538,7 @@
   for (const character of [...familySurnames, ...given])
     character.sound = phones(character.pinyin, true);
 
-  function near(segment, pool) {
+  function near(segment, pool, minimum = 5) {
     const target = phones(segment, false);
     const ranked = pool
       .map((c) => ({ c, score: similarity(target, c.sound) }))
@@ -548,7 +547,7 @@
     const credible = ranked.filter(
       (row) => row.score >= ranked[0].score - 0.195,
     );
-    return ranked.slice(0, Math.min(20, Math.max(5, credible.length)));
+    return ranked.slice(0, Math.max(minimum, Math.min(20, credible.length)));
   }
 
   // Exact characters and tone-independent syllable sequences screened in Mandarin.
@@ -586,11 +585,28 @@
     ),
   );
 
+  // Editorial cues from conventional given names. Unmarked characters suit any style.
+  // Score the spelling rather than assigning a gender to a meaning or a quality.
+  const feminineCues = new Set(
+    '恬怡晴慧颖娴婉娜妍丽芳芬菲芙蓉兰莲莉蕊芷茵萱琳瑶珊韵曼',
+  );
+  const masculineCues = new Set(
+    '朗皓晖辉哲博松岳峰岩涛航志毅勇健刚豪雄威凯杰磊',
+  );
+  function styleAffinity(character, gender) {
+    const leaning =
+      Number(masculineCues.has(character)) -
+      Number(feminineCues.has(character));
+    if (gender === 'neutral') return -Math.abs(leaning);
+    return gender === 'male' ? leaning : -leaning;
+  }
+
   function generate({
     name = '',
     pronunciation = '',
     familyName = '',
     familyPronunciation = '',
+    gender = '',
     meaning = '',
     trait = '',
   } = {}) {
@@ -622,21 +638,24 @@
       results: [],
     };
     if (!key || !/\p{L}/u.test(key)) return { ...output, error: 'name' };
+    const suppliedFamily = familyName.normalize('NFKC').trim();
+    if (!/\p{L}/u.test(suppliedFamily))
+      return { ...output, error: 'familyName' };
+    if (!['male', 'female', 'neutral'].includes(gender))
+      return { ...output, error: 'gender' };
     if (!parts.length || !parts.every((p) => /[aeiouy]/.test(p)))
       return { ...output, error: 'pronunciation' };
 
     const tags = userMeaning ? semanticTags(userMeaning) : entry?.tags || [];
     const last = parts.length - 1;
-    const middle = Math.floor(last / 2);
-    const suppliedFamily = familyName.normalize('NFKC').trim();
     const fixed = familyByHanzi.get(suppliedFamily);
-    let surnamePool;
+    let family;
     if (fixed) {
-      surnamePool = [{ c: fixed, score: 1 }];
+      family = { c: fixed, score: 1 };
       output.familyReading = fixed.pinyin;
       output.familyReadingSource = 'hanzi';
       output.familyAnchor = fixed.pinyin;
-    } else if (suppliedFamily) {
+    } else {
       const suppliedReading = familyPronunciation.trim();
       const words = suppliedReading
         ? [suppliedReading]
@@ -652,44 +671,10 @@
       output.familyReading = familyParts.join('-');
       output.familyReadingSource = suppliedReading ? 'user' : 'estimated';
       output.familyAnchor = familyParts[0];
-      surnamePool = near(output.familyAnchor, familySurnames);
-    } else {
-      surnamePool =
-        parts.length === 1
-          ? [surnames[1], surnames[0], surnames[2]].map((c, i) => ({
-              c,
-              score: 0.92 - i * 0.008,
-            }))
-          : near(parts[0], surnames);
-    }
-    // Common transcriptions break close surname ties.
-    const conventional = {
-      so: '苏',
-      soh: '苏',
-      soo: '苏',
-      lee: '李',
-      loo: '卢',
-      moh: '莫',
-      ah: '安',
-      ma: '马',
-      mah: '马',
-      mee: '米',
-      meeah: '米',
-    };
-    if (!suppliedFamily && conventional[parts[0]] && parts.length > 1) {
-      const item = surnamePool.find(
-        (x) => x.c.hanzi === conventional[parts[0]],
-      );
-      if (item) item.score += 0.18;
-    }
-
-    const candidateSets = new Map();
-    function candidates(i) {
-      if (!candidateSets.has(i)) candidateSets.set(i, near(parts[i], given));
-      return candidateSets.get(i);
+      family = near(output.familyAnchor, familySurnames)[0];
     }
     const ranked = [];
-    function add(family, rest, indices, additionIndex = -1) {
+    function add(rest, indices, additionIndex = -1) {
       const chars = [family.c, ...rest.map((item) => item.c)];
       const screenChars = family.c.members
         ? [...family.c.members, ...chars.slice(1)]
@@ -715,12 +700,18 @@
         .slice(1)
         .map((c) => c.hanzi)
         .join('');
+      const style =
+        rest.reduce(
+          (sum, item) => sum + styleAffinity(item.c.hanzi, gender),
+          0,
+        ) / rest.length;
       const score =
         soundScore +
         (matchedMeaning ? 0.24 : 0) +
         Math.min(2, matchedTags.length) * 0.012 +
         (matchedTrait ? 0.075 : 0) +
         cadence * 0.008 +
+        style * 0.046 +
         (pairs.has(pair) ? 0.062 : 0) -
         (additionIndex !== -1 ? 0.086 + (parts.length > 2 ? 0.034 : 0) : 0);
       ranked.push({
@@ -733,43 +724,11 @@
       });
     }
 
-    const positions =
-      suppliedFamily && last > 0
-        ? [0, last]
-        : parts.length >= 3
-          ? [middle, last]
-          : [last];
-    // A supplied surname leaves both given-name slots available for the source name.
-    // Keep both endpoint syllables instead of replacing one with a meaning character.
-    const shortAnchors =
-      suppliedFamily && last > 0 ? [] : [...new Set(positions)];
-    const meaningPool = tags.length
-      ? given.filter((c) => c.tags.some((t) => tags.includes(t)))
-      : [];
-    for (const family of surnamePool) {
-      for (const first of candidates(positions[0])) {
-        if (positions.length === 2) {
-          for (const second of candidates(last))
-            add(family, [first, second], positions);
-        } else add(family, [first], positions);
-      }
-      // Retain a close sound and add a separate meaning character where direct matches fail.
-      for (const i of shortAnchors) {
-        for (const soundChar of candidates(i).slice(0, 5)) {
-          if (soundChar.c.tags.some((t) => tags.includes(t))) continue;
-          for (const c of meaningPool) {
-            const extra = { c };
-            add(family, [extra, soundChar], [i], 0);
-            add(family, [soundChar, extra], [i], 1);
-          }
-        }
-      }
-    }
-    ranked.sort((a, b) => {
-      const direct = (row) =>
-        Number(row.matchedMeaning && row.additionIndex === -1);
-      return direct(b) - direct(a) || b.score - a.score;
-    });
+    const positions = last ? [0, last] : [0];
+    const meaningPool =
+      !last && tags.length
+        ? given.filter((c) => c.tags.some((t) => tags.includes(t)))
+        : [];
     const shortlist = [];
     const used = new Set();
     function select(row) {
@@ -778,21 +737,42 @@
         .map((c) => c.hanzi)
         .sort()
         .join('');
-      if (used.has(key)) return false;
+      if (used.has(key)) return;
       used.add(key);
       shortlist.push(row);
-      return true;
     }
-    const directMeaning = ranked.some(
-      (row) => row.matchedMeaning && row.additionIndex === -1,
-    );
-    if (!directMeaning && meaningPool.length) {
-      const phonetic = ranked.find((row) => row.additionIndex === -1);
-      if (phonetic) select(phonetic);
-    }
-    for (const row of ranked) {
-      select(row);
-      if (shortlist.length === 3) break;
+
+    // Screen the closest sounds first. A short or blocked syllable may need a
+    // wider pool to fill the card; those suggestions follow the closer matches.
+    for (const minimum of [5, 24, given.length]) {
+      ranked.length = 0;
+      const firstChoices = near(parts[0], given, minimum);
+      const lastChoices = last ? near(parts[last], given, minimum) : [];
+      for (const first of firstChoices) {
+        if (last) {
+          for (const second of lastChoices) add([first, second], positions);
+        } else add([first], positions);
+      }
+      // One source syllable can supply a sound anchor and leave room for its meaning.
+      for (const soundChar of firstChoices.slice(0, 5)) {
+        if (soundChar.c.tags.some((t) => tags.includes(t))) continue;
+        for (const c of meaningPool) {
+          add([{ c }, soundChar], positions, 0);
+          add([soundChar, { c }], positions, 1);
+        }
+      }
+      const direct = (row) =>
+        Number(row.matchedMeaning && row.additionIndex === -1);
+      ranked.sort((a, b) => direct(b) - direct(a) || b.score - a.score);
+      if (!shortlist.length && meaningPool.length && !ranked.some(direct)) {
+        const phonetic = ranked.find((row) => row.additionIndex === -1);
+        if (phonetic) select(phonetic);
+      }
+      for (const row of ranked) {
+        select(row);
+        if (shortlist.length === 9) break;
+      }
+      if (shortlist.length === 9) break;
     }
     for (const row of shortlist) {
       const { chars, additionIndex } = row;
@@ -810,10 +790,8 @@
         from: parts[idx],
         to: anchorReadings[i],
       }));
-      if (suppliedFamily && !fixed)
+      if (!fixed)
         soundPairs.unshift({ from: output.familyAnchor, to: nameParts[0] });
-      else if (!suppliedFamily && parts.length > 1)
-        soundPairs.unshift({ from: parts[0], to: nameParts[0] });
       output.results.push({
         hanzi,
         pinyin: upper(nameParts[0]) + ' ' + upper(givenPinyin),
@@ -832,11 +810,7 @@
           .map((c) => c.hanzi),
         meaningAddition:
           additionIndex === -1 ? '' : chars[1 + additionIndex].hanzi,
-        omittedSounds: parts.filter(
-          (_, i) =>
-            !(!suppliedFamily && i === 0 && parts.length > 1) &&
-            !row.indices.includes(i),
-        ),
+        omittedSounds: parts.filter((_, i) => !row.indices.includes(i)),
       });
     }
     if (!output.results.length) output.error = 'pronunciation';

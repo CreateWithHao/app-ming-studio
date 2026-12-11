@@ -21,13 +21,13 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='5' fill='%23354749'/%3E%3Ctext x='24' y='37' font-size='36' text-anchor='middle' fill='%23fffbf2'%3EM%3C/text%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="style.css?v=gallery99" />
+    <link rel="stylesheet" href="style.css?v=full-name" />
     <script defer src="profiles.js"></script>
     <script defer src="english-readings.js"></script>
-    <script defer src="engine.js"></script>
+    <script defer src="engine.js?v=full-name"></script>
     <script defer src="photos.js?v=still-life"></script>
     <script defer src="background.js?v=still-life"></script>
-    <script defer src="app.js"></script>
+    <script defer src="app.js?v=full-name"></script>
   </head>
   <body id="top">
     <div class="surround" aria-hidden="true">
@@ -130,7 +130,6 @@
             <div class="format-line">
               <label for="name-format" data-t="formatLabel">Name order</label>
               <select id="name-format">
-                <option value="single" data-t="single">Given name only</option>
                 <option value="given-first" data-t="givenFirst">
                   Given name, then family name
                 </option>
@@ -141,19 +140,19 @@
             </div>
             <div id="source-fields">
               <div id="given-field">
-                <label for="name" data-t="given">Your given name</label>
+                <label for="name" data-t="personal">Given name</label>
                 <input
                   id="name"
                   name="name"
                   type="text"
                   autocomplete="given-name"
                   maxlength="100"
-                  placeholder="e.g. Moana"
+                  placeholder="e.g. Sophia"
                   dir="auto"
                   required
                 />
               </div>
-              <div id="family-field" hidden>
+              <div id="family-field">
                 <label for="family-name" data-t="familyLabel"
                   >Family name</label
                 >
@@ -163,8 +162,18 @@
                   autocomplete="family-name"
                   maxlength="100"
                   dir="auto"
+                  required
                 />
               </div>
+            </div>
+            <div class="format-line gender-line">
+              <label for="gender" data-t="genderLabel">Gender</label>
+              <select id="gender" name="gender" required>
+                <option value="" disabled selected data-t="selectGender">Select gender</option>
+                <option value="female" data-t="female">Female</option>
+                <option value="male" data-t="male">Male</option>
+                <option value="neutral" data-t="neutral">Nonbinary / prefer not to say</option>
+              </select>
             </div>
             <details id="tuning">
               <summary>
@@ -199,7 +208,7 @@
                   Write the sounds in Latin letters. Separate syllables with
                   hyphens.
                 </p>
-                <div id="family-reading-field" hidden>
+                <div>
                   <label for="family-reading" data-t="familyPronLabel"
                     >How do you say your family name?</label
                   >
@@ -222,9 +231,9 @@
                 </select>
                 <div class="examples">
                   <span data-t="try">Try</span
-                  ><button type="button">Moana</button
-                  ><button type="button">Noor</button
-                  ><button type="button">Akira</button>
+                  ><button type="button" data-given="Sophia" data-family="Wu">Sophia Wu</button
+                  ><button type="button" data-given="Noor" data-family="Malik">Noor Malik</button
+                  ><button type="button" data-given="Akira" data-family="Tanaka">Akira Tanaka</button>
                 </div>
               </div>
             </details>
