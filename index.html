@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#faf8f3" />
+    <title>Ming Studio · Chinese Name Generator by Sound and Meaning</title>
+    <meta name="description" content="Find a Chinese name inspired by the sound and meaning of your own. Compare suggestions, read the pinyin and discover why each character was chosen." />
+    <link rel="canonical" href="https://createwithhao.github.io/app-ming-studio/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://createwithhao.github.io/app-ming-studio/" />
+    <meta property="og:site_name" content="Ming Studio · 名笺" />
+    <meta property="og:title" content="Ming Studio · Your name, in Chinese" />
+    <meta property="og:description" content="Find a Chinese name that echoes your own. Compare names by sound and meaning, with pinyin and a guide to each character." />
+    <meta property="og:image" content="https://createwithhao.github.io/app-ming-studio/share-cover.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ming Studio beside Bird on Lotus, an eighteenth-century Chinese woodblock print." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='5' fill='%23354749'/%3E%3Ctext x='24' y='37' font-size='36' text-anchor='middle' fill='%23fffbf2'%3EM%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css?v=gallery99" />
+    <script defer src="profiles.js"></script>
+    <script defer src="english-readings.js"></script>
+    <script defer src="engine.js"></script>
+    <script defer src="photos.js?v=still-life"></script>
+    <script defer src="background.js?v=still-life"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body id="top">
+    <div class="surround" aria-hidden="true">
+      <img id="scene-photo" alt="" decoding="async" fetchpriority="high" />
+    </div>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="globe" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <ellipse cx="12" cy="12" rx="4" ry="9" />
+          <path d="M3 12h18" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path d="M4 12h15m-6-6 6 6-6 6" />
+        </symbol>
+        <symbol id="chevron" viewBox="0 0 24 24">
+          <path d="m6 9 6 6 6-6" />
+        </symbol>
+        <symbol id="sliders" viewBox="0 0 24 24">
+          <path d="M4 7h5m4 0h7M4 17h9m4 0h3" />
+          <circle cx="11" cy="7" r="2" />
+          <circle cx="15" cy="17" r="2" />
+        </symbol>
+        <symbol id="sound" viewBox="0 0 24 24">
+          <path
+            d="M3 10h4l5-4v12l-5-4H3zM16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"
+          />
+        </symbol>
+        <symbol id="copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="12" height="13" rx="2" />
+          <path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+        </symbol>
+        <symbol id="pin" viewBox="0 0 24 24">
+          <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" />
+          <circle cx="12" cy="10" r="2.4" />
+        </symbol>
+        <symbol id="pen" viewBox="0 0 24 24">
+          <path d="m4 16-1 5 5-1L20 8l-4-4Z M14 6l4 4" />
+        </symbol>
+        <symbol id="card" viewBox="0 0 24 24">
+          <rect x="2" y="4.5" width="20" height="15" rx="3" />
+          <circle cx="8" cy="10" r="1.5" />
+          <path d="M5.5 15c0-2.5 5-2.5 5 0m3-5h5m-5 4h4" />
+        </symbol>
+        <symbol id="info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5m0-9v.5" />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <div class="bar">
+        <a class="brand" href="#top"><span data-t="brand">Ming Studio</span></a>
+        <button type="button" data-method class="help">
+          <svg class="icon"><use href="#info" /></svg
+          ><span data-t="how">How it works</span>
+        </button>
+        <button type="button" id="lang">
+          <svg class="icon"><use href="#globe" /></svg
+          ><span lang="zh-Hans">中文</span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div id="studio" class="studio">
+        <div class="view-switch" role="tablist" aria-label="Ming Studio">
+          <button
+            type="button"
+            id="create-tab"
+            role="tab"
+            aria-selected="true"
+            aria-controls="create-panel"
+          >
+            <svg class="icon"><use href="#pen" /></svg
+            ><span data-t="create">Create a name</span>
+          </button>
+          <button
+            type="button"
+            id="card-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="name-card"
+            tabindex="-1"
+          >
+            <svg class="icon"><use href="#card" /></svg
+            ><span data-t="cardTab">Name card</span>
+          </button>
+        </div>
+        <section
+          class="form-pane panel"
+          id="create-panel"
+          role="tabpanel"
+          aria-labelledby="create-tab"
+        >
+          <h1 class="cover-title">
+            <span data-t="title">Your name,</span>
+            <em data-t="title2">in Chinese.</em>
+          </h1>
+          <form novalidate id="name-form">
+            <div class="format-line">
+              <label for="name-format" data-t="formatLabel">Name order</label>
+              <select id="name-format">
+                <option value="single" data-t="single">Given name only</option>
+                <option value="given-first" data-t="givenFirst">
+                  Given name, then family name
+                </option>
+                <option value="family-first" data-t="familyFirst">
+                  Family name, then given name
+                </option>
+              </select>
+            </div>
+            <div id="source-fields">
+              <div id="given-field">
+                <label for="name" data-t="given">Your given name</label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  autocomplete="given-name"
+                  maxlength="100"
+                  placeholder="e.g. Moana"
+                  dir="auto"
+                  required
+                />
+              </div>
+              <div id="family-field" hidden>
+                <label for="family-name" data-t="familyLabel"
+                  >Family name</label
+                >
+                <input
+                  id="family-name"
+                  name="familyName"
+                  autocomplete="family-name"
+                  maxlength="100"
+                  dir="auto"
+                />
+              </div>
+            </div>
+            <details id="tuning">
+              <summary>
+                <svg class="icon"><use href="#sliders" /></svg
+                ><span data-t="tune">Pronunciation & preferences</span
+                ><svg class="icon fold"><use href="#chevron" /></svg>
+              </summary>
+              <div class="extra">
+                <label for="meaning"
+                  ><span data-t="meaning">What does your name mean?</span>
+                  <small data-t="optional">Optional</small></label
+                >
+                <input
+                  id="meaning"
+                  name="meaning"
+                  maxlength="140"
+                  dir="auto"
+                  placeholder="e.g. wisdom, light, or peace"
+                />
+
+                <label for="pronunciation" data-t="pronLabel"
+                  >How do you say your name?</label
+                >
+                <input
+                  id="pronunciation"
+                  name="pronunciation"
+                  maxlength="120"
+                  dir="auto"
+                  placeholder="e.g. so-fee-ah"
+                />
+                <p class="hint" data-t="pronHint">
+                  Write the sounds in Latin letters. Separate syllables with
+                  hyphens.
+                </p>
+                <div id="family-reading-field" hidden>
+                  <label for="family-reading" data-t="familyPronLabel"
+                    >How do you say your family name?</label
+                  >
+                  <input
+                    id="family-reading"
+                    maxlength="120"
+                    dir="auto"
+                    placeholder="e.g. tah-nah-kah"
+                  />
+                </div>
+                <label for="trait" data-t="traitLabel"
+                  >A quality you’d like to express</label
+                ><select id="trait">
+                  <option value="" data-t="any">No preference</option>
+                  <option value="wisdom" data-t="wisdom">Wisdom</option>
+                  <option value="strength" data-t="strength">Strength</option>
+                  <option value="grace" data-t="grace">Grace</option>
+                  <option value="peace" data-t="peace">Peace</option>
+                  <option value="light" data-t="light">Light</option>
+                </select>
+                <div class="examples">
+                  <span data-t="try">Try</span
+                  ><button type="button">Moana</button
+                  ><button type="button">Noor</button
+                  ><button type="button">Akira</button>
+                </div>
+              </div>
+            </details>
+            <p class="error" id="error" role="alert"></p>
+            <button type="submit" class="generate">
+              <span data-t="generate">Find my Chinese name</span
+              ><svg class="icon"><use href="#arrow" /></svg>
+            </button>
+          </form>
+        </section>
+        <section
+          id="name-card"
+          class="result-pane panel"
+          role="tabpanel"
+          aria-labelledby="card-tab"
+          hidden
+          tabindex="-1"
+        >
+          <div id="result"></div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <button id="scene-credit-trigger" type="button" aria-haspopup="dialog">
+        <span class="credit-text"
+          ><span id="scene-caption"></span
+          ><small id="scene-byline"></small></span
+        ><span class="expand-mark" aria-hidden="true">⤢</span>
+      </button>
+    </footer>
+    <dialog id="method-dialog">
+      <div class="dialog-head">
+        <h2 data-t="how">How it works</h2>
+        <button id="close" type="button" aria-label="Close">×</button>
+      </div>
+      <div id="method-body"></div>
+    </dialog>
+    <dialog id="scene-dialog" aria-labelledby="full-scene-title">
+      <div class="dialog-head">
+        <h2 id="full-scene-title"></h2>
+        <button type="button" id="photo-close" aria-label="Close">×</button>
+      </div>
+      <img id="full-scene-photo" alt="" />
+      <p id="full-scene-note"></p>
+      <div id="photo-credit"></div>
+    </dialog>
+    <div role="status" aria-live="polite" id="announce" class="sr"></div>
+  </body>
+</html>
