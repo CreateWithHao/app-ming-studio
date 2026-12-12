@@ -27,7 +27,6 @@
   position: relative;
   display: grid;
   align-items: center;
-  height: 44px;
 }
 .brand svg {
   display: none;
@@ -200,8 +199,19 @@ footer {
   font-size: 14px;
   font-weight: 500;
 }
-.brand {
+.masthead {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
   margin-right: auto;
+  white-space: nowrap;
+}
+.studio-credit {
+  font: 400 clamp(11px, 1vw, 14px)/1.2 var(--font);
+  letter-spacing: .025em;
+  color: var(--muted);
+}
+.brand {
   text-decoration: none;
   font: 400 clamp(33px, 3vw, 52px) / 1 var(--serif);
   letter-spacing: -0.035em;
@@ -320,6 +330,9 @@ select:focus {
 input::placeholder {
   color: rgb(255 250 239 / 85%);
   opacity: 1;
+}
+#source-fields div label {
+  font-size: 15px;
 }
 #source-fields input {
   font: 400 33px/1.15 var(--serif);

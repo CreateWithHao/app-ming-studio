@@ -34,22 +34,35 @@
     'culture-162869',
     'culture-136951',
     'culture-136409',
-    'culture-148571',
     'culture-679088',
     'culture-679369',
     'culture-149658',
     'culture-143776',
     'culture-149791',
   ]);
+  // Start each shuffled set with one cover from each theme, in random order.
   const openings = [
-    'culture-679368',
-    'culture-398727',
-    'culture-679088',
-    'culture-143776',
-    'culture-149791',
-    'culture-149658',
-    'culture-679369',
-    'culture-679353',
+    [
+      'culture-679368',
+      'culture-398727',
+      'culture-679088',
+      'culture-143776',
+      'culture-149791',
+    ],
+    [
+      'tasteart-moon-gate',
+      'tasteart-brushes',
+      'garden-window',
+      'lifeart-river',
+      'urban-binhai',
+    ],
+    [
+      'techart-fast',
+      'techart-wenchang',
+      'lifeart-curve',
+      'techart-chuanshan',
+      'urban-husutong',
+    ],
   ];
   let current;
   let inMemory = { sequence: 0, order: [] };
@@ -134,9 +147,13 @@
       ? zh
         ? '馆藏图像'
         : 'Collection image'
-      : zh
-        ? '背景摄影'
-        : 'Cover photograph';
+      : current.kind === 'illustration'
+        ? zh
+          ? '背景插画'
+          : 'Illustration'
+        : zh
+          ? '背景摄影'
+          : 'Cover photograph';
     const attribution = document.createElement('p');
     attribution.append(
       link(current.title, current.source),
@@ -178,10 +195,14 @@
         const j = Math.floor(Math.random() * (i + 1));
         [order[i], order[j]] = [order[j], order[i]];
       }
-      const start = order.findIndex(
-        (id) => openings.includes(id) && id !== saved.last,
+      const covers = new Set(
+        openings.map((group) =>
+          order.find((id) => group.includes(id) && id !== saved.last),
+        ),
       );
-      if (start > 0) [order[0], order[start]] = [order[start], order[0]];
+      order = order
+        .filter((id) => covers.has(id))
+        .concat(order.filter((id) => !covers.has(id)));
       index = 0;
     } else {
       // A second tab may have moved the shared cursor since this page opened.

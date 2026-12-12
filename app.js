@@ -190,11 +190,9 @@
     $('create-tab').querySelector('span').textContent = t(
       example ? 'back' : 'create',
     );
-    $('family-name').placeholder = 'Wu';
     $('family-reading').placeholder = lang
       ? '例如 tah-nah-kah'
       : 'e.g. tah-nah-kah';
-    $('name').placeholder = 'Sophia';
     $('meaning').placeholder = lang
       ? '中／英文，例如：智慧、光明'
       : 'In English or Chinese, e.g. wisdom';

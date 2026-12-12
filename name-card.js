@@ -70,7 +70,9 @@
     ctx.textBaseline = 'middle';
     ctx.fillStyle = ink;
     ctx.font = '64px Instrument, serif';
-    ctx.fillText('Ming Studio', 86, 102);
+    ctx.fillText('Ming Studio', 86, 76);
+    ctx.font = '26px DM, sans-serif';
+    ctx.fillText('CreateWithHao.com', 86, 133);
     ctx.fillStyle = '#a93725';
     ctx.fillRect(895, 73, 99, 57);
     ctx.textAlign = 'center';
@@ -108,10 +110,6 @@
       ctx.fillText(c.en, zh ? 994 : 264, y, 457);
     });
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = paper;
-    ctx.font = '30px DM, sans-serif';
-    ctx.fillText('createwithhao.github.io/app-ming-studio/', width / 2, 1377);
     return new Promise((resolve, reject) => {
       canvas.toBlob((blob) => {
         if (blob) resolve(blob);
