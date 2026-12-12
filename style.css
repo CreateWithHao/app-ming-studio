@@ -29,13 +29,14 @@
   align-items: center;
   height: 44px;
 }
-.brand:lang(zh-Hans)::before {
-  content: '';
+.brand svg {
+  display: none;
+}
+.brand:lang(zh-Hans) svg {
+  display: block;
   height: clamp(25px, 4.6vw, 35px);
+  width: auto;
   aspect-ratio: 2086 / 1000;
-  background-color: currentColor;
-  -webkit-mask: url(fonts/mingjian.svg) center / contain no-repeat;
-  mask: url(fonts/mingjian.svg) center / contain no-repeat;
 }
 .brand:lang(zh-Hans) span {
   position: absolute;

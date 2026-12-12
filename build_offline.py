@@ -17,7 +17,6 @@ def build():
     style = (ROOT / 'style.css').read_text()
     style = re.sub(r'url\((fonts/[^)]+\.(?:ttf|woff2))\)',
                    lambda m: 'url(' + embedded(m[1], 'font/woff2' if m[1].endswith('.woff2') else 'font/ttf') + ')', style)
-    style = style.replace('url(fonts/mingjian.svg)', 'url(' + embedded('fonts/mingjian.svg', 'image/svg+xml') + ')')
     page = re.sub(r'<link rel="stylesheet" href="style\.css(?:\?[^"]*)?" />',
                   lambda _: f'<style>{style}</style>', page)
     scripts = []
