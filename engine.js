@@ -134,7 +134,7 @@
 秀|xiù|秀美、出众|beauty and distinction|beauty
 丽|lì|美丽|beauty|beauty
 佳|jiā|美好|excellence|beauty
-嘉|jiā|美好、赞许|excellence and praise|noble
+嘉|jiā|美好、赞许|excellence and praise|noble praise
 仪|yí|仪态|dignified bearing|grace noble
 芳|fāng|芳香|fragrance|flower nature
 芬|fēn|芬芳|sweet fragrance|flower nature
@@ -221,8 +221,8 @@
 念|niàn|思念|fond remembrance|love
 熙|xī|和乐、光明|harmony and brightness|light joy
 礼|lǐ|礼仪|courtesy|grace noble
-信|xìn|诚信|trustworthiness|noble faith
-诚|chéng|真诚|sincerity|noble
+信|xìn|诚信|trustworthiness|noble faith honesty
+诚|chéng|真诚|sincerity|noble honesty
 诺|nuò|承诺|a promise|noble
 贞|zhēn|坚定正直|integrity|noble
 谦|qiān|谦逊|humility|noble kindness
@@ -232,14 +232,14 @@
 弦|xián|琴弦|musical string|music
 歌|gē|歌声|song|music joy
 诗|shī|诗歌|poetry|learning music
-颂|sòng|赞颂|praise|music
+颂|sòng|赞颂|praise|music praise
 梦|mèng|梦想|dream|hope
 飞|fēi|飞翔|flight|hope
 羽|yǔ|羽毛|feather|nature
 维|wéi|维系|connection|kindness
 泰|tài|安泰|well-being|peace
 康|kāng|安康|health and well-being|peace health
-佑|yòu|庇佑|protection|strength kindness
+佑|yòu|庇佑|protection|protection kindness
 涵|hán|包容、涵养|inclusiveness and cultivation|kindness grace
 凡|fán|平凡、质朴|simplicity|peace
 帆|fān|船帆|sail|sea hope
@@ -263,7 +263,35 @@
 磊|lěi|磊落、众石|integrity and stones|stone noble
 璞|pú|未经雕琢的玉|uncarved jade|jade stone precious
 圆|yuán|圆满|wholeness|wholeness
-全|quán|完整、周全|completeness|wholeness`;
+全|quán|完整、周全|completeness|wholeness
+宵|xiāo|夜晚|night|night
+慕|mù|敬慕、向往|admiration|love hope
+言|yán|言语、表达|speech and expression|learning
+光|guāng|光亮|light|light
+贤|xián|德才兼备|worthy and capable|worth noble
+岱|dài|泰山|Mount Tai|mountain nature
+迈|mài|迈进|striding forward|hope
+克|kè|克己、自持|self-mastery|strength
+荣|róng|生机繁盛|flourishing|life nature
+俊|jùn|俊秀、才智出众|talent and distinction|wisdom beauty
+峻|jùn|山势高峻|a lofty peak|mountain strength
+旭|xù|初升的太阳|the rising sun|light hope
+瀚|hàn|广阔|vastness|sea
+铭|míng|铭记|lasting remembrance|learning
+泽|zé|恩泽、润泽|grace and kindness|kindness blessing
+宇|yǔ|广阔的天地|the expanse of the sky|sky
+翔|xiáng|高飞|soaring|hope
+楠|nán|常绿乔木|an evergreen tree|tree nature
+润|rùn|润泽、滋养|nourishing moisture|dew water kindness
+霖|lín|甘霖|a welcome rain|water blessing
+衡|héng|平衡、公正|balance and fairness|noble
+宏|hóng|宏大、宽广|breadth of vision|noble
+楷|kǎi|楷模|a worthy example|worth
+麟|lín|祥瑞之兽|an auspicious mythical creature|blessing
+伦|lún|人伦、条理|order and kinship|noble
+轩|xuān|气度轩昂|dignified bearing|grace noble
+孟|mèng|四季之始|the beginning of a season|hope
+辰|chén|日月星辰|celestial lights|star light`;
 
   const plain = (s) =>
     s
@@ -301,11 +329,40 @@
 洪 hóng
 姜 jiāng
 蔡 cài
-崔 cuī`);
+崔 cuī
+阮 ruǎn
+史 shǐ
+贾 jiǎ
+肖 xiāo
+廖 liào
+彭 péng
+吕 lǚ
+姚 yáo
+魏 wèi
+薛 xuē
+蒋 jiǎng
+汪 wāng
+邱 qiū
+熊 xióng
+秦 qín
+侯 hóu
+龙 lóng
+毛 máo
+谭 tán
+郝 hǎo
+龚 gōng
+邹 zōu
+孔 kǒng
+武 wǔ
+钱 qián
+严 yán
+常 cháng
+赖 lài
+文 wén`);
   const familySurnames = [...surnames, ...extraSurnames];
   const familyByHanzi = new Map(familySurnames.map((c) => [c.hanzi, c]));
   const traditional =
-    '蘇苏 陸陆 盧卢 羅罗 葉叶 顧顾 陳陈 許许 馬马 楊杨 溫温 鍾钟 鐘钟 齊齐 喬乔 韓韩 賀贺 寧宁 藍蓝 紀纪 歐欧 龐庞 萬万 貝贝 畢毕 張张 劉刘 趙赵 黃黄 吳吴 鄭郑 孫孙 鄧邓 馮冯 蕭萧 謝谢'.split(
+    '蘇苏 陸陆 盧卢 羅罗 葉叶 顧顾 陳陈 許许 馬马 楊杨 溫温 鍾钟 鐘钟 齊齐 喬乔 韓韩 賀贺 寧宁 藍蓝 紀纪 歐欧 龐庞 萬万 貝贝 畢毕 張张 劉刘 趙赵 黃黄 吳吴 鄭郑 孫孙 鄧邓 馮冯 蕭萧 謝谢 賈贾 呂吕 蔣蒋 龍龙 譚谭 龔龚 鄒邹 錢钱 嚴严 賴赖'.split(
       ' ',
     );
   for (const [variant, simplified] of traditional) {
@@ -320,6 +377,7 @@
     ['上官', ['shàng', 'guān']],
     ['诸葛 諸葛', ['zhū', 'gě']],
     ['司徒', ['sī', 'tú']],
+    ['田中', ['tián', 'zhōng']],
   ]) {
     for (const hanzi of spellings.split(' ')) {
       const members = [...hanzi].map((h, i) => ({
@@ -336,6 +394,44 @@
       });
     }
   }
+  // These are suggested spellings, never evidence of the speaker's origin.
+  // Exact Han characters and a custom pronunciation take priority.
+  const surnameBySpelling = new Map();
+  for (const c of familyByHanzi.values()) {
+    for (const reading of [c.pinyin, plain(c.pinyin)]) {
+      if (!surnameBySpelling.has(reading)) surnameBySpelling.set(reading, c);
+    }
+  }
+  for (const group of [
+    '王 wang wong',
+    '李 li lee 이',
+    '张 chang cheung',
+    '刘 liu lau',
+    '陈 chan tran',
+    '吴 wu woo ng',
+    '林 lam lim',
+    '吕 lü lv',
+    '杨 yeung',
+    '何 ho',
+    '蔡 tsai',
+    '周 chow chou',
+    '郑 jeong 정',
+    '徐 xu',
+    '金 kim gim 김',
+    '朴 park pak 박',
+    '崔 choi 최',
+    '姜 강',
+    '阮 nguyen',
+    '黎 le',
+    '田中 tanaka',
+    '史 smith',
+    '贾 garcia',
+  ]) {
+    const [hanzi, ...spellings] = group.split(' ');
+    for (const spelling of spellings)
+      surnameBySpelling.set(spelling, familyByHanzi.get(hanzi));
+  }
+
   const given = givenRows.split('\n').map((line) => {
     const [hanzi, pinyin, zh, en, tags] = line.split('|');
     return { hanzi, pinyin, zh, en, tags: tags.split(' ') };
@@ -390,6 +486,11 @@
     blessing: 'blessing blessed 福气 祝福 恩典 恩惠',
     health: 'health healthy vigorous 安康 健康',
     clarity: 'clarity 清澈 清晰',
+    praise: 'praise praised praiseworthy 赞美 赞扬 称赞',
+    night: 'night evening 夜晚 夜色',
+    protection: 'protection protect defender 守护 庇佑',
+    honesty: 'honesty honest truthful 诚实 守信',
+    worth: 'worthy honour honor 贤德 值得敬重',
   };
 
   function semanticTags(text) {
@@ -448,12 +549,14 @@
     ['l', 'n', 'r'],
     ['d', 't'],
     ['g', 'k', 'h'],
+    ['k', 'q'],
     ['s', 'z', 'sh', 'c'],
     ['j', 'zh', 'ch', 'q'],
     ['x', 'sh', 's'],
     ['zh', 'z'],
     ['w', 'v', 'f'],
-    ['th', 's', 't', 'd'],
+    ['th', 's'],
+    ['th', 't', 'd'],
   ];
 
   const vowelRows = {
@@ -473,6 +576,7 @@
         .replace(/^ph/, 'f')
         .replace(/^kh/, 'h')
         .replace(/^ck|^qu|^c(?=[aou])/, 'k')
+        .replace(/^([bcdfghjklmnpqrstvwxz]+)y$/, '$1ai')
         .replace(/ah|arh/g, 'a')
         .replace(/ee|ea|ie/g, 'i')
         .replace(/oo|ouh/g, 'u')
@@ -539,7 +643,7 @@
   for (const character of [...familySurnames, ...given])
     character.sound = phones(character.pinyin, true);
 
-  function near(segment, pool, minimum = 5) {
+  function near(segment, pool, minimum = 5, tags = []) {
     const target = phones(segment, false);
     const ranked = pool
       .map((c) => ({ c, score: similarity(target, c.sound) }))
@@ -548,22 +652,40 @@
     const credible = ranked.filter(
       (row) => row.score >= ranked[0].score - 0.195,
     );
-    return ranked.slice(0, Math.max(minimum, Math.min(20, credible.length)));
+    const count = Math.max(minimum, Math.min(20, credible.length));
+    // A related word can be a little farther away if it keeps the initial
+    // sound, e.g. Sophia's "so" and 思 (sī, thought).
+    return ranked.filter(
+      ({ c, score }, i) =>
+        i < count ||
+        (score >= 0.59 &&
+          target.onset &&
+          c.sound.onset === target.onset &&
+          c.tags.some((tag) => tags.includes(tag))),
+    );
   }
 
   // Exact characters and tone-independent syllable sequences screened in Mandarin.
   const blockedWords = new Set(
-    '小人 美人 丽人 佳人 情人 爱人 伟人 亲人 无名 无情 国庆 伟大 万岁 一心 一意 单身 凡人 诗人 佳丽 雅思 托福 佳能 华为 联想 可乐 可口 比亚迪 抖音 春秋 月经 精英 母亲 空军 如厕 明星 明朝 清朝 国王 国君 女王 力量 人民 云南 星星 月月 小明 大力 生命 洋人 文明 秋天 春天 一生 茉莉花'.split(
+    '小人 美人 丽人 佳人 情人 爱人 伟人 亲人 无名 无情 国庆 伟大 万岁 一心 一意 单身 凡人 诗人 佳丽 雅思 托福 佳能 华为 联想 可乐 可口 比亚迪 抖音 春秋 月经 精英 母亲 空军 如厕 明星 明朝 清朝 国王 国君 女王 力量 人民 云南 星星 月月 小明 大力 生命 洋人 文明 秋天 春天 一生 茉莉花 生音 生意'.split(
       ' ',
     ),
   );
   const blockedSounds = new Set(
-    `yang wei|wei suo|du zi|du hai|du yao|du cai|du fan|du shen|du ju|gao wan|gao li dai|shi zhen xiang|shi ke lang|shi tai|shi bai|shi ren|shi shen|shi ming|shi ye|shi yi|shi xin|shi xue|shi zhi|shi wang|shi luo|shi de|shi li|sha ren|sha ji|sha si|sha zhu|sha yu|sha qi|sha shen|si ren|si wang|si xing|si xin|si ji|si lu|si shen|si hai|si hui|fu shi|fu bai|fu du|fu xin|hu shuo|hu li|hu jing|hu yan|mo wang|bi yun|bi shi|bi xu|bi ming|bi jing|bei ju|bei ai|bei tong|bei fen|bei pan|fan jian|fan du|fan ren|fan xing|fan na|fan wei|feng zi|feng liu|fan si|he bi|ke si|ke xing|ke lian|ke bei|ke yi|mei yong|mei li qi|mei ming|mei xin|mei ren|mei yi si|mei lu|hu jin tao|jiang jie shi|si da lin|dan shen|dan xin|dan xiao|duan ming|duan zi|dai zi|dai sha|dai bi|lei si|lei ren|tang shi|zhao si|jian ren|jian yin|jian shi|jian ming|yin jian|yin jing|yin si|yin yu|yin du|yin xian|cai lang|bai lei|bai shi|bai du|bai jia|bai yin|bi yun tao|wang ba|wang ming|fang du|fang si|fang sheng|fang qi|ye ji|ye ren|ye zhong|ye xin|ye sheng|yi tong|pan xing|pan si|liu xue|liu lei|liu du|qiu jin|qiu fan|qiu si|qiu ren|ji jian|ji bai|ji fei|ji du|ji fen|ji li|ji yan|ji xing|ji ming|lei can|hai ren|hai si|yin hui|bei bi|bei jian|bei qi|ai zi|ai si|ai ren|ming bi|ming yun|ming zhong|ma ren|ma fan|ma mu|ma yao|ma shu|ma tong|ma lu|ma hu|ma li|ma shi|xia liu|xia ren|xia zuo|xia yi|xia jian|xia si|xia luo|xia du|qiao zhu|hao du|hao ming|hao si|ba dan|ba ya|xiong an|xiong sha|xiong qi|xiong ba|luo ming|luo lei|qian da|qian ma|ke jin|mei you|mei qian|mei xue|ning si|shi du|an sha|an lian|an hao|an jian`.split(
+    `yang wei|wei suo|du zi|du hai|du yao|du cai|du fan|du shen|du ju|gao wan|gao li dai|shi zhen xiang|shi ke lang|shi tai|shi bai|shi ren|shi shen|shi ming|shi ye|shi yi|shi xin|shi xue|shi zhi|shi wang|shi luo|shi de|shi li|sha ren|sha ji|sha si|sha zhu|sha yu|sha qi|sha shen|si ren|si wang|si xing|si xin|si ji|si lu|si shen|si hai|si hui|fu shi|fu bai|fu du|fu xin|hu shuo|hu li|hu jing|hu yan|mo wang|bi yun|bi shi|bi xu|bi ming|bi jing|bei ju|bei ai|bei tong|bei fen|bei pan|fan jian|fan du|fan ren|fan xing|fan na|fan wei|feng zi|feng liu|fan si|he bi|ke si|ke xing|ke lian|ke bei|ke yi|mei yong|mei li qi|mei ming|mei xin|mei ren|mei yi si|mei lu|hu jin tao|jiang jie shi|si da lin|dan shen|dan xin|dan xiao|duan ming|duan zi|dai zi|dai sha|dai bi|lei si|lei ren|tang shi|zhao si|jian ren|jian yin|jian shi|jian ming|yin jian|yin jing|yin si|yin yu|yin du|yin xian|cai lang|bai lei|bai shi|bai du|bai jia|bai yin|bi yun tao|wang ba|wang ming|fang du|fang si|fang sheng|fang qi|ye ji|ye ren|ye zhong|ye xin|ye sheng|yi tong|pan xing|pan si|liu xue|liu lei|liu du|qiu jin|qiu fan|qiu si|qiu ren|ji jian|ji bai|ji fei|ji du|ji fen|ji li|ji yan|ji xing|ji ming|lei can|hai ren|hai si|yin hui|bei bi|bei jian|bei qi|ai zi|ai si|ai ren|ming bi|ming yun|ming zhong|ma ren|ma fan|ma mu|ma yao|ma shu|ma tong|ma lu|ma hu|ma li|ma shi|xia liu|xia ren|xia zuo|xia yi|xia jian|xia si|xia luo|xia du|qiao zhu|hao du|hao ming|hao si|ba dan|ba ya|xiong an|xiong sha|xiong qi|xiong ba|luo ming|luo lei|qian da|qian ma|ke jin|mei you|mei qian|mei xue|ning si|shi du|an sha|an lian|an hao|an jian|en yuan|sheng yi`.split(
       '|',
     ),
   );
 
   function suitable(chars) {
+    if (chars[0].hanzi === '吴' || chars[0].hanzi === '吳') {
+      const initial = plain(chars[1].pinyin);
+      if (['yong', 'neng', 'chi', 'zhi', 'de', 'qing'].includes(initial))
+        return false;
+      if (['生', '理', '力'].includes(chars[1].hanzi)) return false;
+      if (chars.length === 2 && ['li', 'xin', 'ming', 'lu', 'lun'].includes(initial))
+        return false;
+    }
     if (new Set(chars.map((c) => plain(c.pinyin))).size < chars.length)
       return false;
     for (let i = 0; i < chars.length - 1; i++) {
@@ -581,7 +703,7 @@
 
   // A modest tie-breaker for familiar given-name pairings.
   const pairs = new Set(
-    `思远 思涵 思宁 思哲 思雅 思颖 思睿 安宁 安澜 安琪 安雅 安和 安悦 昕诺 明诺 诺曦 露月 月娜 露娜 慧雅 思斐 斐思 思菲 毅飞 睿思 月兰 诺阳 云霄 清和 清雅 清溪 清远 清妍 清宁 清扬 晴川 晴岚 晴雪 晨曦 晨阳 晨辉 晨星 晨雨 晨露 星月 星晴 明慧 明睿 明哲 明月 明远 明朗 明德 明珠 书涵 书雅 书宁 书颖 诗涵 诗雅 诗韵 诗雨 诗晴 诗琪 诗怡 诗音 欣怡 欣悦 欣妍 欣雅 欣宁 静怡 静雅 静思 恬静 婉宁 婉清 婉仪 婉晴 佳宁 佳音 佳怡 佳慧 佳颖 佳欣 佳琪 佳丽 佳仪 佳琳 佳悦 嘉宁 嘉欣 嘉怡 嘉慧 嘉文 嘉仪 嘉悦 嘉瑞 慧敏 慧颖 慧琳 慧宁 雅文 雅宁 雅静 雅琪 雅琳 雅涵 雅诗 雅韵 雅仪 菲雅 斐雅 文雅 文静 文慧 文博 文思 文哲 文清 文德 志远 志恒 志诚 志明 志坚 志勇 志立 立恒 立诚 立志 立峰 立新 凯文 凯歌 凯瑞 远航 云帆 云舒 云溪 云岚 云海 云松 云飞 云清 海宁 海清 海洋 海涛 海川 海峰 雨晴 雨涵 雨萱 雨桐 雨欣 雨晨 雨诗 雪晴 雪梅 雪宁 雪松 玉兰 玉梅 玉洁 玉珍 玉琳 芷兰 芷晴 芷涵 芷宁 芷萱 芷琳 芳菲 芳兰 芬芳 琳娜 丽娜 丽雅 莉雅 莉娜 美娜 美琳 美琪 美慧 美玉 美仪 曼宁 曼丽 曼云 梦琪 梦瑶 梦涵 梦雅 梦云 维安 维宁 维新 维扬 瑞安 瑞宁 瑞雪 瑞阳 瑞峰 瑞琪 敏慧 敏仪 博文 博远 哲明 睿哲 睿智 睿博 健宁 健雄 健豪 健明 毅恒 卓立 仁杰 仁德 仁和 德明 德安 德仁 宁远 舒雅 舒晴 舒宁 韵诗 韵涵 悦宁 悦欣 昕怡 昕悦 昕妍 希宁 希文 希雅 诺雅 安诺 祺安 松涛 松岩 岚清 雅慈 念雅 月岚 兰月 昕达 志达 晴芳 明芳 维明 昕维 碧晖 思达 慧达 德达 康达 志帆 诺晴 映诺 诺昕 雅慧 雅思 慧斐 曦诺 月宁 林安 静林 瑞珍`.split(
+    `俊杰 俊熙 明轩 俊朗 俊豪 泽宇 泽霖 天宇 宇航 宇轩 俊凯 安伦 凯伦 旭阳 思远 思涵 思宁 思哲 思雅 思颖 思睿 安宁 安澜 安琪 安雅 安和 安悦 昕诺 明诺 诺曦 露月 月娜 露娜 慧雅 思斐 斐思 思菲 毅飞 睿思 月兰 诺阳 云霄 清和 清雅 清溪 清远 清妍 清宁 清扬 晴川 晴岚 晴雪 晨曦 晨阳 晨辉 晨星 晨雨 晨露 星月 星晴 明慧 明睿 明哲 明月 明远 明朗 明德 明珠 书涵 书雅 书宁 书颖 诗涵 诗雅 诗韵 诗雨 诗晴 诗琪 诗怡 诗音 欣怡 欣悦 欣妍 欣雅 欣宁 静怡 静雅 静思 恬静 婉宁 婉清 婉仪 婉晴 佳宁 佳音 佳怡 佳慧 佳颖 佳欣 佳琪 佳丽 佳仪 佳琳 佳悦 嘉宁 嘉欣 嘉怡 嘉慧 嘉文 嘉仪 嘉悦 嘉瑞 慧敏 慧颖 慧琳 慧宁 雅文 雅宁 雅静 雅琪 雅琳 雅涵 雅诗 雅韵 雅仪 菲雅 斐雅 文雅 文静 文慧 文博 文思 文哲 文清 文德 志远 志恒 志诚 志明 志坚 志勇 志立 立恒 立诚 立志 立峰 立新 凯文 凯歌 凯瑞 远航 云帆 云舒 云溪 云岚 云海 云松 云飞 云清 海宁 海清 海洋 海涛 海川 海峰 雨晴 雨涵 雨萱 雨桐 雨欣 雨晨 雨诗 雪晴 雪梅 雪宁 雪松 玉兰 玉梅 玉洁 玉珍 玉琳 芷兰 芷晴 芷涵 芷宁 芷萱 芷琳 芳菲 芳兰 芬芳 琳娜 丽娜 丽雅 莉雅 莉娜 美娜 美琳 美琪 美慧 美玉 美仪 曼宁 曼丽 曼云 梦琪 梦瑶 梦涵 梦雅 梦云 维安 维宁 维新 维扬 瑞安 瑞宁 瑞雪 瑞阳 瑞峰 瑞琪 敏慧 敏仪 博文 博远 哲明 睿哲 睿智 睿博 健宁 健雄 健豪 健明 毅恒 卓立 仁杰 仁德 仁和 德明 德安 德仁 宁远 舒雅 舒晴 舒宁 韵诗 韵涵 悦宁 悦欣 昕怡 昕悦 昕妍 希宁 希文 希雅 诺雅 安诺 祺安 松涛 松岩 岚清 雅慈 念雅 月岚 兰月 昕达 志达 晴芳 明芳 维明 昕维 碧晖 思达 慧达 德达 康达 志帆 诺晴 映诺 诺昕 雅慧 雅思 慧斐 曦诺 月宁 林安 静林 瑞珍 岱维 岱威 雨琪 雨珂 月圆 慕嘉 思言 明丽`.split(
       ' ',
     ),
   );
@@ -589,17 +711,17 @@
   // Editorial cues from conventional given names. Unmarked characters suit any style.
   // Score the spelling rather than assigning a gender to a meaning or a quality.
   const feminineCues = new Set(
-    '恬怡晴慧颖娴婉娜妍丽芳芬菲芙蓉兰莲莉蕊芷茵萱琳瑶珊韵曼',
+    '静丹露梦彤荷雪月洁贞瑾悦恬怡晴慧颖娴婉娜妍丽芳芬菲芙蓉兰莲莉蕊芷茵萱琳瑶珊韵曼雅仪',
   );
   const masculineCues = new Set(
-    '朗皓晖辉哲博松岳峰岩涛航志毅勇健刚豪雄威凯杰磊',
+    '俊峻瀚铭泽翔宏伦轩衡朗皓晖辉哲博松岳峰岩涛航志毅勇健刚豪雄威凯杰磊',
   );
   // Strong style markers limit which given-name characters this recommender offers.
   // Less strongly associated characters remain available and influence ranking only.
   const feminineForms = new Set(
-    '娜娴婉妍姿美丽芳芬芙蓉兰莲莉菊蕊梅芷茵萱珠瑶珊曼',
+    '娜娴婉妍姿美丽芳芬芙蓉兰莲莉菊蕊梅芷茵萱珠瑶珊曼菲琳碧怡颖晴慧荷露彤梦',
   );
-  const masculineForms = new Set('雄刚磊豪');
+  const masculineForms = new Set('雄刚磊豪勇威毅峻');
   function styleAffinity(character, gender) {
     const leaning =
       Number(masculineCues.has(character)) -
@@ -664,30 +786,39 @@
       output.familyAnchor = fixed.pinyin;
     } else {
       const suppliedReading = familyPronunciation.trim();
+      const spelling = (suppliedReading || suppliedFamily)
+        .toLowerCase()
+        .replace(/[\s-]+/g, '');
+      const known =
+        surnameBySpelling.get(spelling) ||
+        surnameBySpelling.get(romanize(spelling));
       const words = suppliedReading
         ? [suppliedReading]
         : romanize(suppliedFamily).split(/[\s-]+/);
       const wordSounds = words.map(splitSound);
       if (
+        !known &&
         wordSounds.some(
           (parts) => !parts.length || parts.some((p) => !/[aeiouy]/.test(p)),
         )
       )
         return { ...output, error: 'familyPronunciation' };
       const familyParts = wordSounds.flat();
-      output.familyReading = familyParts.join('-');
+      output.familyReading = familyParts.join('-') || spelling;
       output.familyReadingSource = suppliedReading ? 'user' : 'estimated';
-      output.familyAnchor = familyParts[0];
-      family = near(output.familyAnchor, familySurnames)[0];
+      output.familyAnchor = known ? output.familyReading : familyParts[0];
+      family = known
+        ? { c: known, score: 1 }
+        : near(output.familyAnchor, familySurnames)[0];
     }
     const ranked = [];
     function add(rest, indices, additionIndex = -1) {
       if (
-        rest.length === 2 &&
-        ((gender !== 'female' &&
-          rest.every(({ c }) => feminineCues.has(c.hanzi))) ||
-          (gender !== 'male' &&
-            rest.every(({ c }) => masculineCues.has(c.hanzi))))
+        (gender === 'male' && rest.every(({ c }) => feminineCues.has(c.hanzi))) ||
+        (gender === 'female' && rest.every(({ c }) => masculineCues.has(c.hanzi))) ||
+        (gender === 'neutral' && rest.length === 2 &&
+          (rest.every(({ c }) => feminineCues.has(c.hanzi)) ||
+           rest.every(({ c }) => masculineCues.has(c.hanzi))))
       )
         return;
       const chars = [family.c, ...rest.map((item) => item.c)];
@@ -728,6 +859,7 @@
         cadence * 0.008 +
         style * 0.046 +
         (pairs.has(pair) ? 0.062 : 0) -
+        (indices[0] ? 0.044 : 0) -
         (additionIndex !== -1 ? 0.086 + (parts.length > 2 ? 0.034 : 0) : 0);
       ranked.push({
         chars,
@@ -745,20 +877,26 @@
         (gender === 'female' || !feminineForms.has(hanzi)) &&
         (gender === 'male' || !masculineForms.has(hanzi)),
     );
-    const meaningPool =
-      !last && tags.length
-        ? givenPool.filter((c) => c.tags.some((t) => tags.includes(t)))
-        : [];
+    const meaningPool = tags.length
+      ? givenPool.filter((c) => c.tags.some((t) => tags.includes(t)))
+      : [];
     const shortlist = [];
     const used = new Set();
-    function select(row) {
+    const readings = new Set();
+    function select(row, distinct = false) {
       const key = row.chars
         .slice(1)
         .map((c) => c.hanzi)
         .sort()
         .join('');
       if (used.has(key)) return;
+      const reading = row.chars
+        .slice(1)
+        .map((c) => plain(c.pinyin))
+        .join(' ');
+      if (distinct && readings.has(reading)) return;
       used.add(key);
+      readings.add(reading);
       shortlist.push(row);
     }
 
@@ -766,28 +904,48 @@
     // wider pool to fill the card; those suggestions follow the closer matches.
     for (const minimum of [5, 24, givenPool.length]) {
       ranked.length = 0;
-      const firstChoices = near(parts[0], givenPool, minimum);
-      const lastChoices = last ? near(parts[last], givenPool, minimum) : [];
+      const firstChoices = near(parts[0], givenPool, minimum, tags);
+      const lastChoices = last
+        ? near(parts[last], givenPool, minimum, tags)
+        : [];
+      const middleChoices = last > 1 ? near(parts[1], givenPool, 5, tags) : [];
       for (const first of firstChoices) {
         if (last) {
           for (const second of lastChoices) add([first, second], positions);
+          for (const second of middleChoices) add([first, second], [0, 1]);
         } else add([first], positions);
       }
-      // One source syllable can supply a sound anchor and leave room for its meaning.
-      for (const soundChar of firstChoices.slice(0, 5)) {
-        if (soundChar.c.tags.some((t) => tags.includes(t))) continue;
-        for (const c of meaningPool) {
-          add([{ c }, soundChar], positions, 0);
-          add([soundChar, { c }], positions, 1);
-        }
-      }
+      for (const middle of middleChoices)
+        for (const end of lastChoices) add([middle, end], [1, last]);
       const direct = (row) =>
         Number(row.matchedMeaning && row.additionIndex === -1);
+      // If no sound match carries the meaning, offer one sound and one
+      // explicitly marked meaning character alongside a phonetic choice.
+      if (meaningPool.length && !ranked.some(direct)) {
+        for (const c of meaningPool) {
+          for (const end of (last ? lastChoices : firstChoices).slice(0, 5))
+            add([{ c }, end], [last], 0);
+          for (const first of firstChoices.slice(0, 5))
+            add([first, { c }], [0], 1);
+        }
+      }
       ranked.sort((a, b) => direct(b) - direct(a) || b.score - a.score);
-      if (!shortlist.length && meaningPool.length && !ranked.some(direct)) {
+      if (!shortlist.length && ranked.length && meaningPool.length) {
+        const best = ranked[0];
         const phonetic = ranked.find((row) => row.additionIndex === -1);
         if (phonetic) select(phonetic);
+        if (last && direct(best)) {
+          // Make room for a closer sound even if it has no semantic match.
+          const closer = ranked.find((row) => !row.matchedMeaning);
+          if (closer && closer.score > best.score - 0.24) select(closer, true);
+        }
       }
+      // Offer different readings up front. Alternate spellings remain available.
+      for (const row of ranked) {
+        if (shortlist.length >= 3) break;
+        select(row, true);
+      }
+      if (shortlist.length < 3) continue;
       for (const row of ranked) {
         select(row);
         if (shortlist.length === 9) break;

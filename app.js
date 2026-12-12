@@ -3,8 +3,9 @@
   const $ = (id) => document.getElementById(id);
   const strings = {
     brand: ['Ming Studio', '名笺'],
-    create: ['Create a name', '起名'],
-    formatLabel: ['Name order', '原名写法'],
+    create: ['Edit name', '修改原名'],
+    back: ['Create a name', '起名'],
+    formatLabel: ['Change name order', '切换姓名顺序'],
     givenFirst: ['Given name, then family name', '名在前，姓在后'],
     familyFirst: ['Family name, then given name', '姓在前，名在后'],
     familyLabel: ['Family name', '姓'],
@@ -24,10 +25,6 @@
     how: ['How it works', '取名方法'],
     title: ['Your name,', '为你取个'],
     title2: ['in Chinese.', '中文名。'],
-    intro: [
-      'Find a Chinese name that echoes your own, in sound and meaning.',
-      '从原名的读音出发，找到声音相近、寓意也合心意的中文名字。',
-    ],
     try: ['Try', '试试'],
     meaning: ['What does your name mean?', '你的名字有什么含义？'],
     optional: ['Optional', '选填'],
@@ -45,14 +42,22 @@
     peace: ['Peace', '安宁'],
     light: ['Light', '光明'],
     generate: ['Find my Chinese name', '寻找我的中文名'],
-    method: ['Method & sources', '取名方法与来源'],
     sample: ['Example name card', '示例姓名卡'],
-    for: ['A name for ', '给'],
-    forEnd: ['', '的中文名'],
+    for: ['A name for ', '给 '],
+    forEnd: ['', ' 的中文名'],
     surname: ['Family name', '姓'],
     personal: ['Given name', '名'],
-    hear: ['Hear Mandarin', '听普通话读音'],
-    copy: ['Copy name', '复制姓名'],
+    hear: ['Listen', '听读音'],
+    copy: ['Copy', '复制'],
+    save: ['Save card', '保存名笺'],
+    share: ['Save or share', '保存或分享'],
+    saved: ['Your card has been downloaded.', '名笺图片已下载。'],
+    shared: ['Card shared.', '名笺已分享。'],
+    saveError: [
+      'Couldn’t save the image. Please try again.',
+      '图片保存失败，请重试。',
+    ],
+    details: ['Pronunciation & sources', '读音与出处'],
     copied: ['Name copied.', '姓名已复制。'],
     manualCopy: ['Select and copy: ', '可选中复制：'],
     audioMissing: [
@@ -72,16 +77,8 @@
     meaningKnown: ['Recorded meaning', '原名释义'],
     meaningUser: ['Your meaning', '你提供的含义'],
     unknown: [
-      'The original meaning is unknown. You can add it to refine the suggestions.',
-      '原名含义待确认，可补充释义后重新匹配。',
-    ],
-    yesMatch: [
-      'A given-name character echoes this meaning.',
-      '名字用字与这一寓意有关联。',
-    ],
-    noMatch: [
-      'The given name was chosen for its sound and positive associations. The original meaning has no close match here.',
-      '此名保留近音与正向寓意，暂未找到贴近原义的用字。',
+      'We matched the sounds of your name. Add its meaning to refine the suggestions.',
+      '这个名字按读音选字。补充原名的寓意后，可以进一步匹配字义。',
     ],
     yesTrait: [
       'The selected quality is reflected in the given name.',
@@ -133,6 +130,7 @@
   function syncNameFields() {
     const order = $('name-format').value;
     const family = $('family-field');
+    $('name-format').title = t('formatLabel');
     const fields = $('source-fields');
     if (order === 'family-first') fields.prepend(family);
     else fields.append(family);
@@ -189,14 +187,14 @@
       'aria-label',
       lang ? 'Switch to English' : '切换为中文',
     );
-    document
-      .querySelector('.view-switch')
-      .setAttribute('aria-label', t('brand'));
-    $('family-name').placeholder = lang ? '例如 Wu' : 'e.g. Wu';
+    $('create-tab').querySelector('span').textContent = t(
+      example ? 'back' : 'create',
+    );
+    $('family-name').placeholder = 'Wu';
     $('family-reading').placeholder = lang
       ? '例如 tah-nah-kah'
       : 'e.g. tah-nah-kah';
-    $('name').placeholder = lang ? '例如 Sophia' : 'e.g. Sophia';
+    $('name').placeholder = 'Sophia';
     $('meaning').placeholder = lang
       ? '中／英文，例如：智慧、光明'
       : 'In English or Chinese, e.g. wisdom';
@@ -210,103 +208,78 @@
   }
   function render() {
     const r = data.results[index];
-    const profile =
-      globalThis.NameProfiles[
-        request.name.normalize('NFKC').trim().toLowerCase()
-      ];
+    const key = request.name.normalize('NFKC').trim().toLowerCase();
+    const profile = Object.hasOwn(globalThis.NameProfiles, key)
+      ? globalThis.NameProfiles[key]
+      : null;
     const origin =
-      profile && data.source === 'known'
+      profile && data.source !== 'user'
         ? ' <a href="' +
           esc(profile.sourceUrl) +
           '" target="_blank" rel="noreferrer">' +
           t('sourceLink') +
           ' ↗</a>'
         : '';
-    const note =
-      data.source === 'unknown'
-        ? t('unknown') +
-          (profile
-            ? ' <a href="' +
-              esc(profile.sourceUrl) +
-              '" target="_blank" rel="noreferrer">' +
-              t('sourceLink') +
-              ' ↗</a>'
-            : '')
-        : t(data.source === 'known' ? 'meaningKnown' : 'meaningUser') +
-          ' · ' +
-          esc(lang ? data.meaningZh || data.meaning : data.meaning) +
-          '<br>' +
-          t(r.matchedMeaning ? 'yesMatch' : 'noMatch') +
-          origin;
-    const added = r.meaningAddition
-      ? '<p>' +
-        (lang ? '取义用字' : 'Character chosen for meaning') +
-        ' · ' +
-        esc(r.meaningAddition) +
-        '</p>'
-      : '';
-    const omitted = r.omittedSounds?.length
-      ? '<p>' +
-        (lang ? '省略的原名音节' : 'Original syllables omitted') +
-        ' · ' +
-        esc(r.omittedSounds.join(' · ')) +
-        '</p>'
-      : '';
-    const matchedChars = r.characters.filter((c) =>
-      r.meaningCharacters.includes(c.hanzi),
+    const meaning = esc(lang ? data.meaningZh || data.meaning : data.meaning);
+    const meaningLabel =
+      data.source === 'known' ? t('meaningKnown') : t('meaningUser');
+    const matched = r.meaningCharacters.join(lang ? '、' : ' and ');
+    const sounds = r.soundPairs.slice(
+      data.familyReadingSource === 'hanzi' ? 0 : 1,
     );
-    const bridge = matchedChars.length
-      ? '<p class="meaning-bridge">' +
-        esc(lang ? data.meaningZh || data.meaning : data.meaning) +
-        ' &rarr; ' +
-        matchedChars
-          .map((c) => esc(c.hanzi) + ' · ' + esc(lang ? c.zh : c.en))
-          .join(' / ') +
-        '</p>'
-      : '';
-    const orderLine =
-      '<p class="order-line">' +
-      esc(t('surname')) +
-      ' <b lang="zh-Hans">' +
-      esc(r.characters[0].hanzi) +
-      '</b> <span aria-hidden="true">·</span> ' +
-      esc(t('personal')) +
-      ' <b lang="zh-Hans">' +
-      esc(
-        r.characters
-          .slice(1)
-          .map((c) => c.hanzi)
-          .join(''),
-      ) +
-      '</b></p>';
-    let familyNote = '';
-    if (data.familyReading) {
-      const labels = {
-        hanzi: lang ? '沿用原姓' : 'Original surname retained',
-        user: lang ? '你提供的姓氏读音' : 'Your family-name reading',
-        estimated: lang ? '推测的姓氏读音' : 'Estimated family-name reading',
-      };
-      familyNote =
-        '<p>' +
-        labels[data.familyReadingSource] +
+    const echo = sounds
+      .map(({ from, to }) => {
+        const letter = r.characters.slice(1).find((c) => c.pinyin === to);
+        return esc(from) + ' → ' + esc(letter.hanzi) + ' ' + esc(to);
+      })
+      .join(' · ');
+    let reason =
+      data.source === 'unknown'
+        ? t('unknown')
+        : matched
+          ? lang
+            ? `「${esc(matched)}」呼应了${data.source === 'known' ? '原名' : '你写下'}的寓意「${meaning}」。`
+            : `${esc(matched)} ${r.meaningCharacters.length === 1 ? 'echoes' : 'echo'} the meaning ${data.source === 'known' ? 'of your name' : 'you provided'}, “${meaning}”.`
+          : lang
+            ? `这个名字以近音为主，未直接表达「${meaning}」的含义。`
+            : `This choice favors sound. It doesn’t directly express “${meaning}”.`;
+    if (
+      matched &&
+      r.characters.length === 3 &&
+      r.meaningCharacters.length === 1
+    ) {
+      const other = r.characters.slice(1).find((c) => c.hanzi !== matched);
+      reason += lang
+        ? '「' + esc(other.hanzi) + '」则取「' + esc(other.zh) + '」之意。'
+        : ' ' + esc(other.hanzi) + ' means “' + esc(other.en) + '”.';
+    }
+    const familySource = {
+      hanzi: lang ? '沿用原姓' : 'Original surname retained',
+      user: lang ? '你提供的姓氏读音' : 'Your family-name reading',
+      estimated: lang ? '姓氏参考读音' : 'Suggested surname reading',
+    };
+    const notes = [
+      familySource[data.familyReadingSource] +
         ' · ' +
         esc(request.familyName) +
+        (data.familyReadingSource === 'hanzi'
+          ? ''
+          : ' → ' + esc(r.characters[0].hanzi)) +
         ' (' +
-        esc(data.familyReading) +
-        ')';
-      if (data.familyReadingSource !== 'hanzi')
-        familyNote +=
-          '<br>' +
-          (lang ? '取音' : 'Sound used') +
+        esc(r.characters[0].pinyin) +
+        ')',
+      t(data.soundSource) + ' · ' + esc(data.pronunciation),
+      r.meaningAddition &&
+        (lang ? '取义用字' : 'Chosen for meaning') +
           ' · ' +
-          esc(data.familyAnchor) +
-          ' → ' +
-          esc(r.characters[0].pinyin);
-      familyNote += '</p>';
-    }
-    const pairing = r.soundPairs
-      .map((p) => esc(p.from) + ' → ' + esc(p.to))
-      .join(' · ');
+          esc(r.meaningAddition),
+      r.omittedSounds?.length &&
+        (lang ? '省略的原名音节' : 'Omitted syllables') +
+          ' · ' +
+          esc(r.omittedSounds.join(' · ')),
+      (data.source === 'unknown' ? '' : meaningLabel + ' · ' + meaning) +
+        origin,
+    ].filter(Boolean);
     const leading = data.results.slice(0, 3).map((_, i) => i);
     if (!expanded && index >= 3) leading[2] = index;
     const extra = data.results
@@ -327,18 +300,18 @@
       leading.map(choice).join('') +
       '</div>' +
       (extra.length
-        ? '<button type="button" id="expand-choices" aria-expanded="' +
-          expanded +
-          '" aria-controls="extra-choices">' +
-          t(expanded ? 'fewer' : 'more') +
-          svg('chevron') +
-          '</button><div class="choices" id="extra-choices" role="group" aria-label="' +
+        ? '<div class="choices" id="extra-choices" role="group" aria-label="' +
           t('choices') +
           '"' +
           (expanded ? '' : ' hidden') +
           '>' +
           extra.map(choice).join('') +
-          '</div>'
+          '</div><button type="button" id="expand-choices" aria-expanded="' +
+          expanded +
+          '" aria-controls="extra-choices">' +
+          t(expanded ? 'fewer' : 'more') +
+          svg('chevron') +
+          '</button>'
         : '') +
       '<div class="nameplate" aria-label="' +
       esc(r.hanzi) +
@@ -355,16 +328,21 @@
         .join('') +
       '</div>' +
       '<h2 id="card-heading" class="card-caption">' +
-      (example ? t('sample') + ' · ' : '') +
-      esc(t('for') + originalDisplayName(request) + t('forEnd')) +
+      (example ? t('sample') + ' · ' : t('for')) +
+      '<bdi>' +
+      esc(originalDisplayName(request)) +
+      '</bdi>' +
+      (example ? '' : t('forEnd')) +
       '</h2>' +
-      orderLine +
       '<div class="card-actions"><button type="button" id="hear">' +
       svg('sound') +
       t('hear') +
       '</button><button type="button" id="copy-name">' +
       svg('copy') +
       t('copy') +
+      '</button><button type="button" id="save-card">' +
+      svg('save') +
+      t(NameCard.canShare ? 'share' : 'save') +
       '</button></div><p class="inline-status" id="action-status" role="status"></p>' +
       '<details id="reason" open><summary>' +
       t('why') +
@@ -379,60 +357,42 @@
             '" lang="zh-Hans">' +
             esc(c.hanzi) +
             '</span><p>' +
-            (i
-              ? esc(lang ? c.zh : c.en) + '<small>' + t('personal') + '</small>'
-              : t('surname') + ' · ' + esc(c.pinyin)) +
+            (i ? esc(lang ? c.zh : c.en) : t('surname')) +
             '</p></div>',
         )
         .join('') +
       '</div>' +
-      '<div class="notes">' +
-      bridge +
-      familyNote +
-      '<p>' +
-      t(data.soundSource) +
-      ' · ' +
-      esc(data.pronunciation) +
-      '<br>' +
-      t('sound') +
-      ' · ' +
-      pairing +
-      '</p>' +
-      added +
-      omitted +
-      '<p>' +
-      note +
-      '</p>' +
-      (request.trait
-        ? '<p>' + t(r.matchedTrait ? 'yesTrait' : 'noTrait') + '</p>'
+      (echo
+        ? '<p class="pairs">' + t('sound') + ' &nbsp; ' + echo + '</p>'
         : '') +
-      '</div></details>';
+      '<p>' +
+      reason +
+      (request.trait ? ' ' + t(r.matchedTrait ? 'yesTrait' : 'noTrait') : '') +
+      '</p>' +
+      '<details class="notes"><summary>' +
+      t('details') +
+      svg('chevron') +
+      '</summary>' +
+      notes.map((note) => '<p>' + note + '</p>').join('') +
+      '</details></details>';
   }
-  const tabs = [$('create-tab'), $('card-tab')];
-  function showView(selected) {
-    for (const tab of tabs) {
-      const active = tab === selected;
-      tab.setAttribute('aria-selected', String(active));
-      tab.tabIndex = active ? 0 : -1;
-      $(tab.getAttribute('aria-controls')).hidden = !active;
-    }
+  function showView(card) {
+    $('create-tab').hidden = !card;
+    $('card-tab').hidden = card;
+    $('create-panel').hidden = card;
+    $('name-card').hidden = !card;
+    document.body.classList.toggle('showing-card', card);
+    $('create-tab').querySelector('span').textContent = t(
+      example ? 'back' : 'create',
+    );
+    $(card ? 'name-card' : 'card-tab').focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   }
-  for (const tab of tabs) {
-    tab.addEventListener('click', () => showView(tab));
-    tab.addEventListener('keydown', (event) => {
-      if (!['Home', 'End', 'ArrowLeft', 'ArrowRight'].includes(event.key))
-        return;
-      event.preventDefault();
-      const next =
-        event.key === 'Home'
-          ? tabs[0]
-          : event.key === 'End'
-            ? tabs[1]
-            : tabs.find((t) => t !== tab);
-      showView(next);
-      next.focus();
-    });
-  }
+  $('create-tab').addEventListener('click', () => showView(false));
+  $('card-tab').addEventListener('click', () => showView(true));
+  document
+    .querySelector('.brand')
+    .addEventListener('click', () => showView(false));
   function generate() {
     const order = $('name-format').value;
     const next = {
@@ -480,10 +440,7 @@
     expanded = false;
     render();
     $('announce').textContent = t('ready') + ' ' + data.results[0].hanzi;
-    showView($('card-tab'));
-    $('card-tab').focus({ preventScroll: true });
-    if (matchMedia('(max-width:799px)').matches)
-      $('studio').scrollIntoView({ block: 'start' });
+    showView(true);
   }
   $('name-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -526,6 +483,19 @@
       $('announce').textContent =
         t('selection') + ' ' + data.results[index].hanzi;
       return;
+    }
+    if (button.id === 'save-card') {
+      const status = $('action-status');
+      status.textContent = '';
+      button.disabled = true;
+      try {
+        const outcome = await NameCard.save(r, Boolean(lang));
+        if (outcome !== 'cancelled') status.textContent = t(outcome);
+      } catch {
+        status.textContent = t('saveError');
+      } finally {
+        button.disabled = false;
+      }
     }
     if (button.id === 'copy-name') {
       try {
@@ -570,7 +540,7 @@
         ? [
             [
               '先听读音',
-              '按你习惯的顺序填写姓和名。分别匹配两者的读音，生成的中文姓名统一姓在前。较长的原名会选取部分音节。',
+              '按你习惯的顺序填写姓和名。分别匹配两者的读音，生成的中文姓名统一姓在前。较长的原名会选取部分音节。用拼音写的姓可能对应多个汉字，可直接填写已收录的汉字姓氏。',
             ],
             [
               '再看字义',
@@ -582,13 +552,13 @@
             ],
             [
               '设计与数据参考',
-              '移动版保留起名和姓名卡两个视图。文字刊头参考《巴黎评论》，摄影与题注参考《Aperture》。原名词源链接随结果提供。美式读音取自 CMUdict，与公开的常见名拼写表交叉筛选。pypinyin 和 CCNC 用于研究汉字读音和姓名结构。',
+              '可在姓名卡展开「读音与出处」，查阅已收录的原名词源。点开左下角的图注，可阅读作品介绍和授权信息。美式读音取自 CMUdict，与公开的常见名拼写表交叉筛选。pypinyin 和 CCNC 用于研究汉字读音和姓名结构。',
             ],
           ]
         : [
             [
               'Start with sound',
-              'Enter your family name and given name in the order you use. We match their sounds separately and put the family name first in Chinese. Longer names may contribute only a few sounds.',
+              'Enter your family name and given name in the order you use. We match their sounds separately and put the family name first in Chinese. Longer names may contribute only a few sounds. A spelling can suggest several surnames. Enter a known Chinese surname in characters to keep it.',
             ],
             [
               'Look for meaning',
@@ -600,7 +570,7 @@
             ],
             [
               'Design & data references',
-              'The typographic masthead draws on The Paris Review and the photographic presentation on Aperture. Known name origins are linked on each result. US English readings come from CMUdict, filtered by a list of given names. We also consulted pypinyin and CCNC for Mandarin readings and name structure.',
+              'Open Pronunciation & sources for recorded name origins. Tap the image caption for a closer look at the artwork, its story and its license. US English readings come from CMUdict, filtered by a list of given names. We also consulted pypinyin and CCNC for Mandarin readings and name structure.',
             ],
           ];
       $('method-body').innerHTML =

@@ -9,8 +9,50 @@
   const caption = document.getElementById('scene-caption');
   const credit = document.getElementById('photo-credit');
   const trigger = document.getElementById('scene-credit-trigger');
+  // Pale paper and silk need dark type. The other covers use light type.
+  const paper = new Set([
+    'culture-679368',
+    'culture-398727',
+    'culture-143237',
+    'culture-130497',
+    'culture-130940',
+    'culture-141693',
+    'culture-679355',
+    'culture-149098',
+    'culture-679377',
+    'culture-679347',
+    'culture-679352',
+    'culture-679353',
+    'culture-679376',
+    'culture-149615',
+    'culture-152824',
+    'culture-152829',
+    'culture-161286',
+    'culture-149612',
+    'culture-152833',
+    'culture-160290',
+    'culture-162869',
+    'culture-136951',
+    'culture-136409',
+    'culture-148571',
+    'culture-679088',
+    'culture-679369',
+    'culture-149658',
+    'culture-143776',
+    'culture-149791',
+  ]);
+  const openings = [
+    'culture-679368',
+    'culture-398727',
+    'culture-679088',
+    'culture-143776',
+    'culture-149791',
+    'culture-149658',
+    'culture-679369',
+    'culture-679353',
+  ];
   let current;
-  let inMemory = { sequence: 0, remaining: [] };
+  let inMemory = { sequence: 0, order: [] };
 
   function readRotation() {
     const candidates = [inMemory];
@@ -28,7 +70,7 @@
     }
     return candidates.reduce(
       (latest, state) =>
-        Array.isArray(state?.remaining) &&
+        (Array.isArray(state?.order) || Array.isArray(state?.remaining)) &&
         Number.isSafeInteger(state.sequence) &&
         state.sequence > latest.sequence
           ? state
@@ -69,9 +111,14 @@
     const title = zh ? current.zh : current.en;
     const note = (zh ? current.noteZh : current.noteEn) || '';
     image.alt = note ? title + ' · ' + note : title;
-    const byline = artwork ? (zh ? '图源' : 'Image') : (zh ? '摄影' : 'Photo');
+    document
+      .getElementById('scene-prev')
+      .setAttribute('aria-label', zh ? '上一幅' : 'Previous image');
+    document
+      .getElementById('scene-next')
+      .setAttribute('aria-label', zh ? '下一幅' : 'Next image');
     document.getElementById('scene-byline').textContent =
-      byline + ' · ' + (zh && current.authorZh ? current.authorZh : current.author);
+      zh && current.authorZh ? current.authorZh : current.author;
     caption.textContent = title;
     document.getElementById('full-scene-title').textContent = title;
     document.getElementById('full-scene-note').textContent = note;
@@ -80,12 +127,16 @@
       .setAttribute('aria-label', zh ? '关闭图像' : 'Close image');
     trigger.setAttribute(
       'aria-label',
-      zh ? '欣赏完整图像，' + title : 'View full image, ' + title,
+      zh ? '欣赏作品，' + title : 'Explore the image, ' + title,
     );
     const heading = document.createElement('h3');
     heading.textContent = artwork
-      ? (zh ? '馆藏图像' : 'Collection image')
-      : (zh ? '背景摄影' : 'Cover photograph');
+      ? zh
+        ? '馆藏图像'
+        : 'Collection image'
+      : zh
+        ? '背景摄影'
+        : 'Cover photograph';
     const attribution = document.createElement('p');
     attribution.append(
       link(current.title, current.source),
@@ -96,64 +147,102 @@
     );
     const changes = document.createElement('p');
     const preparation = current.cropped
-      ? (zh ? '原作经裁切并转为 WebP。' : 'Cropped from the original and converted to WebP. ')
-      : (zh ? '图片已缩小并转为 WebP。' : 'Resized and converted to WebP. ');
-    changes.textContent = preparation + (zh
-      ? '展示时按屏幕尺寸取景。图片沿用上述许可。'
-      : 'The frame adapts to your screen. The image retains the license above.');
+      ? zh
+        ? '原作经裁切并转为 WebP。'
+        : 'Cropped from the original and converted to WebP. '
+      : zh
+        ? '图片已缩小并转为 WebP。'
+        : 'Resized and converted to WebP. ';
+    changes.textContent =
+      preparation +
+      (zh
+        ? '展示时按屏幕尺寸取景。图片沿用上述许可。'
+        : 'The frame adapts to your screen. The image retains the license above.');
     credit.replaceChildren(heading, attribution, changes);
   }
 
-  function rotate() {
+  function rotate(step) {
     const saved = readRotation();
-    let remaining = saved.catalog === catalog && Array.isArray(saved.remaining)
-      ? [...new Set(saved.remaining)].filter(
-          (id) => byId.has(id) && id !== saved.last,
-        )
-      : [];
-    if (!remaining.length) {
-      remaining = [...byId.keys()];
-      for (let i = remaining.length - 1; i > 0; i--) {
+    let order = saved.order || [];
+    let index = order.indexOf(saved.last);
+    const fresh =
+      saved.catalog !== catalog ||
+      index < 0 ||
+      order.length !== photos.length ||
+      !order.every((id) => byId.has(id));
+    // Reload exhausts the shuffled set before starting a new one.
+    // The gallery arrows can browse both ways, including across the ends.
+    if (fresh || (!step && index === order.length - 1)) {
+      order = [...byId.keys()];
+      for (let i = order.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+        [order[i], order[j]] = [order[j], order[i]];
       }
-      if (remaining.length > 1 && remaining[0] === saved.last) {
-        const j = 1 + Math.floor(Math.random() * (remaining.length - 1));
-        [remaining[0], remaining[j]] = [remaining[j], remaining[0]];
-      }
+      const start = order.findIndex(
+        (id) => openings.includes(id) && id !== saved.last,
+      );
+      if (start > 0) [order[0], order[start]] = [order[start], order[0]];
+      index = 0;
+    } else {
+      // A second tab may have moved the shared cursor since this page opened.
+      if (current && step) index = order.indexOf(current.id);
+      index = (index + (step || 1) + order.length) % order.length;
+      if (order[index] === current?.id) index = (index + 1) % order.length;
     }
-    current = byId.get(remaining.shift());
+    current = byId.get(order[index]);
     saveRotation({
       last: current.id,
-      remaining,
+      order,
       catalog,
       sequence: saved.sequence + 1,
     });
+    document.body.classList.toggle('paper', paper.has(current.id));
+    const number = String(index + 1).padStart(2, '0');
+    document.getElementById('counter').innerHTML =
+      number + '<span>/</span>' + photos.length;
     image.style.objectPosition = current.position || 'center';
     image.src = current.file;
     updateLanguage();
+    if (sceneDialog.open) displayArtwork();
   }
 
-  function openScene() {
+  function openScene(step = 0) {
+    const advance = () => rotate(step);
     // Coordinate simultaneous opens in same-origin tabs when Web Locks is available.
     try {
       if (navigator.locks?.request) {
-        navigator.locks.request(key, rotate).catch(rotate);
+        navigator.locks.request(key, advance).catch(advance);
         return;
       }
     } catch {
       // Sandboxed pages may expose the property but deny access to it.
     }
-    rotate();
+    advance();
   }
 
+  document
+    .getElementById('scene-prev')
+    .addEventListener('click', () => openScene(-1));
+  document
+    .getElementById('scene-next')
+    .addEventListener('click', () => openScene(1));
   const sceneDialog = document.getElementById('scene-dialog');
-  trigger.addEventListener('click', () => {
-    if (!current) return;
+  const controls = document.querySelector('.gallery-controls');
+  function displayArtwork() {
     const fullImage = document.getElementById('full-scene-photo');
     fullImage.src = current.file;
-    fullImage.alt = image.alt;
+    fullImage.alt = caption.textContent;
+  }
+  trigger.addEventListener('click', () => {
+    if (!current) return;
+    displayArtwork();
+    sceneDialog.querySelector('.dialog-head').prepend(controls);
     sceneDialog.showModal();
+  });
+  sceneDialog.addEventListener('close', () => trigger.after(controls));
+  sceneDialog.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') openScene(-1);
+    if (event.key === 'ArrowRight') openScene(1);
   });
   document
     .getElementById('photo-close')

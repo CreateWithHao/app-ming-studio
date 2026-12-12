@@ -16,6 +16,7 @@
   }
 
   add('Sophia|Σοφία', 'so-fee-ah', 'wisdom', '智慧', ['wisdom'], 'sophia');
+  add('Sophie', 'so-fee', 'wisdom', '智慧', ['wisdom'], 'sophie');
   add('Sofia|Sofía', 'so-fee-ah', 'wisdom', '智慧', ['wisdom'], 'sofia');
   add('София', 'sah-fee-yah', 'wisdom', '智慧', ['wisdom'], 'sofia');
   add('Leo', 'lee-oh', 'lion', '狮子', ['lion', 'strength'], 'leo');
@@ -204,6 +205,19 @@
   add('Layla|ليلى', 'lai-lah', 'night', '夜晚', ['night'], 'layla');
   add('Amin|أمين', 'ah-meen', 'truthful', '诚实', ['honesty'], 'amin');
 
+  add('Alice', 'a-lis', 'of noble character', '品格高尚', ['noble'], 'alice');
+  add('David', 'day-vid', 'beloved', '挚爱', ['love'], 'david');
+  add(
+    'Ethan',
+    'ee-thuhn',
+    'firm and enduring',
+    '坚定、恒久',
+    ['strength'],
+    'ethan',
+  );
+  add('Grace', 'grays', 'grace', '恩典、优雅', ['grace', 'blessing'], 'grace');
+  add('Peter', 'pee-ter', 'stone', '岩石', ['stone'], 'peter');
+  add('Victor', 'vik-ter', 'victor', '胜利者', ['victory'], 'victor');
   add('John', 'jahn', 'God is gracious', '上主施恩', ['blessing'], 'john');
   add('Michael', 'my-kul', 'who is like God?', '谁能与神相比？', [], 'michael');
   add(

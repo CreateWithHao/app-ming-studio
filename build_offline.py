@@ -29,7 +29,7 @@ def build():
             script = re.sub(r"""(['"])(photos/[a-z0-9_-]+\.webp)\1""",
                             lambda m: '"' + embedded(m[2], 'image/webp') + '"', script)
         scripts.append('<script>' + script + '</script>')
-    page = re.sub(script_tag, '', page)
+    page = re.sub(r'[ \t]*' + script_tag + r'\n?', '', page)
     notices = '\n'.join((ROOT / path).read_text() for path in (
         'CMUdict-LICENSE.txt', 'fonts/DM-Sans-OFL.txt', 'fonts/Instrument-OFL.txt', 'fonts/Ming-Text-OFL.txt'))
     scripts.append('<script type="text/plain" id="licenses">' + notices + '</script>')

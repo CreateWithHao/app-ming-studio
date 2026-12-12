@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#faf8f3" />
+    <meta name="theme-color" content="#252c26" />
     <title>Ming Studio · Chinese Name Generator by Sound and Meaning</title>
     <meta name="description" content="Find a Chinese name inspired by the sound and meaning of your own. Compare suggestions, read the pinyin and discover why each character was chosen." />
     <link rel="canonical" href="https://createwithhao.github.io/app-ming-studio/" />
@@ -21,13 +21,14 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='5' fill='%23354749'/%3E%3Ctext x='24' y='37' font-size='36' text-anchor='middle' fill='%23fffbf2'%3EM%3C/text%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="style.css?v=full-name" />
-    <script defer src="profiles.js"></script>
+    <link rel="stylesheet" href="style.css?v=folio-3" />
+    <script defer src="photos.js?v=folio-3"></script>
+    <script defer src="background.js?v=folio-3"></script>
+    <script defer src="profiles.js?v=folio-3"></script>
     <script defer src="english-readings.js"></script>
-    <script defer src="engine.js?v=name-style-2"></script>
-    <script defer src="photos.js?v=still-life"></script>
-    <script defer src="background.js?v=still-life"></script>
-    <script defer src="app.js?v=name-style-2"></script>
+    <script defer src="engine.js?v=folio-3"></script>
+    <script defer src="name-card.js?v=folio-3"></script>
+    <script defer src="app.js?v=folio-3"></script>
   </head>
   <body id="top">
     <div class="surround" aria-hidden="true">
@@ -46,10 +47,17 @@
         <symbol id="chevron" viewBox="0 0 24 24">
           <path d="m6 9 6 6 6-6" />
         </symbol>
-        <symbol id="sliders" viewBox="0 0 24 24">
-          <path d="M4 7h5m4 0h7M4 17h9m4 0h3" />
-          <circle cx="11" cy="7" r="2" />
-          <circle cx="15" cy="17" r="2" />
+        <symbol id="plus" viewBox="0 0 24 24">
+          <path d="M4 12h16M12 4v16"/>
+        </symbol>
+        <symbol id="swap" viewBox="0 0 24 24">
+          <path d="M4 8h16l-4-4M20 16H4l4 4"/>
+        </symbol>
+        <symbol id="save" viewBox="0 0 24 24">
+          <path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/>
+        </symbol>
+        <symbol id="view" viewBox="0 0 24 24">
+          <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
         </symbol>
         <symbol id="sound" viewBox="0 0 24 24">
           <path
@@ -59,10 +67,6 @@
         <symbol id="copy" viewBox="0 0 24 24">
           <rect x="8" y="8" width="12" height="13" rx="2" />
           <path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
-        </symbol>
-        <symbol id="pin" viewBox="0 0 24 24">
-          <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" />
-          <circle cx="12" cy="10" r="2.4" />
         </symbol>
         <symbol id="pen" viewBox="0 0 24 24">
           <path d="m4 16-1 5 5-1L20 8l-4-4Z M14 6l4 4" />
@@ -81,6 +85,12 @@
     <header>
       <div class="bar">
         <a class="brand" href="#top"><span data-t="brand">Ming Studio</span></a>
+        <button type="button" id="create-tab" aria-controls="create-panel" hidden>
+          <svg class="icon"><use href="#pen" /></svg><span data-t="create">Edit name</span>
+        </button>
+        <button type="button" id="card-tab" aria-controls="name-card">
+          <svg class="icon"><use href="#card" /></svg><span data-t="cardTab">Name card</span>
+        </button>
         <button type="button" data-method class="help">
           <svg class="icon"><use href="#info" /></svg
           ><span data-t="how">How it works</span>
@@ -93,52 +103,32 @@
     </header>
     <main>
       <div id="studio" class="studio">
-        <div class="view-switch" role="tablist" aria-label="Ming Studio">
-          <button
-            type="button"
-            id="create-tab"
-            role="tab"
-            aria-selected="true"
-            aria-controls="create-panel"
-          >
-            <svg class="icon"><use href="#pen" /></svg
-            ><span data-t="create">Create a name</span>
-          </button>
-          <button
-            type="button"
-            id="card-tab"
-            role="tab"
-            aria-selected="false"
-            aria-controls="name-card"
-            tabindex="-1"
-          >
-            <svg class="icon"><use href="#card" /></svg
-            ><span data-t="cardTab">Name card</span>
-          </button>
-        </div>
         <section
           class="form-pane panel"
           id="create-panel"
-          role="tabpanel"
-          aria-labelledby="create-tab"
+          aria-labelledby="cover-title"
         >
-          <h1 class="cover-title">
+          <svg class="seal" aria-hidden="true" viewBox="0 0 50 50">
+            <path fill="currentColor" d="M4 2 26 2 30 2.5 46 2Q48 2 48 5L47.6 20 48.3 42Q49 48 45 48L33 47.6 14 48 5 47.7Q2 48 2 44L2.5 30 2 6Q2 2 4 2Z"/>
+            <g fill="none" stroke="#fff4d9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 33V6L44 6.4 44 32 37 24 32 30 21 14 6 33ZM6 39 21 21 29 33 24 39M32 39 37 33 43 39M11 44 21 32M19 44H44"/>
+              <circle cx="33" cy="15" r="3.6" fill="#fff4d9" stroke="none"/>
+            </g>
+          </svg>
+          <h1 class="cover-title" id="cover-title">
             <span data-t="title">Your name,</span>
             <em data-t="title2">in Chinese.</em>
           </h1>
           <form novalidate id="name-form">
-            <div class="format-line">
-              <label for="name-format" data-t="formatLabel">Name order</label>
-              <select id="name-format">
-                <option value="given-first" data-t="givenFirst">
-                  Given name, then family name
-                </option>
-                <option value="family-first" data-t="familyFirst">
-                  Family name, then given name
-                </option>
-              </select>
-            </div>
             <div id="source-fields">
+              <label class="order-control" for="name-format">
+                <span class="sr" data-t="formatLabel">Name order</span>
+                <svg class="icon" aria-hidden="true"><use href="#swap" /></svg>
+                <select id="name-format">
+                  <option value="given-first" data-t="givenFirst">Given name, then family name</option>
+                  <option value="family-first" data-t="familyFirst">Family name, then given name</option>
+                </select>
+              </label>
               <div id="given-field">
                 <label for="name" data-t="personal">Given name</label>
                 <input
@@ -166,8 +156,9 @@
                 />
               </div>
             </div>
-            <div class="format-line gender-line">
-              <label for="gender" data-t="genderLabel">Gender</label>
+            <div class="gender-line">
+              <label class="sr" for="gender" data-t="genderLabel">Gender</label>
+              <svg class="icon" aria-hidden="true"><use href="#chevron" /></svg>
               <select id="gender" name="gender" required>
                 <option value="" disabled selected data-t="selectGender">Select gender</option>
                 <option value="female" data-t="female">Female</option>
@@ -177,9 +168,9 @@
             </div>
             <details id="tuning">
               <summary>
-                <svg class="icon"><use href="#sliders" /></svg
-                ><span data-t="tune">Pronunciation & preferences</span
-                ><svg class="icon fold"><use href="#chevron" /></svg>
+                <span data-t="tune">Pronunciation &amp; meaning</span>
+                <span class="optional" data-t="optional">Optional</span>
+                <svg class="icon"><use href="#plus" /></svg>
               </summary>
               <div class="extra">
                 <label for="meaning"
@@ -247,8 +238,7 @@
         <section
           id="name-card"
           class="result-pane panel"
-          role="tabpanel"
-          aria-labelledby="card-tab"
+          aria-labelledby="card-heading"
           hidden
           tabindex="-1"
         >
@@ -258,11 +248,17 @@
     </main>
     <footer>
       <button id="scene-credit-trigger" type="button" aria-haspopup="dialog">
-        <span class="credit-text"
-          ><span id="scene-caption"></span
-          ><small id="scene-byline"></small></span
-        ><span class="expand-mark" aria-hidden="true">⤢</span>
+        <svg class="icon" aria-hidden="true"><use href="#view" /></svg>
+        <span class="credit-text">
+          <span id="scene-caption"></span>
+          <small id="scene-byline"></small>
+        </span>
       </button>
+      <div class="gallery-controls">
+        <button type="button" id="scene-prev" aria-label="Previous image"><svg class="icon"><use href="#arrow" /></svg></button>
+        <span id="counter" aria-hidden="true"></span>
+        <button type="button" id="scene-next" aria-label="Next image"><svg class="icon"><use href="#arrow" /></svg></button>
+      </div>
     </footer>
     <dialog id="method-dialog">
       <div class="dialog-head">
@@ -273,10 +269,10 @@
     </dialog>
     <dialog id="scene-dialog" aria-labelledby="full-scene-title">
       <div class="dialog-head">
-        <h2 id="full-scene-title"></h2>
         <button type="button" id="photo-close" aria-label="Close">×</button>
       </div>
       <img id="full-scene-photo" alt="" />
+      <h2 id="full-scene-title" aria-live="polite"></h2>
       <p id="full-scene-note"></p>
       <div id="photo-credit"></div>
     </dialog>
