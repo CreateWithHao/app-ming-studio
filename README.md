@@ -6,7 +6,7 @@ Find a Chinese name that carries something of your own name into Mandarin. Enter
 
 [Find my Chinese name](https://createwithhao.github.io/app-ming-studio/) · [Download the offline edition](https://github.com/CreateWithHao/app-ming-studio/raw/refs/heads/main/Ming-Studio.html)
 
-**Try Sophia Wu.** Enter *Sophia* as the given name and *Wu* as the family name. Choose Female and the first suggestion is 吴思雅 (*Wú Sīyǎ*). Three names are shown initially. Expand the list to compare all nine. Each card includes pinyin, a character-by-character explanation and Mandarin audio when your device has a compatible voice. Save or share a bilingual PNG with your Chinese name, pinyin and character meanings. Your original input stays off the card.
+**Try Sophia Taylor.** Enter *Sophia* as the given name and *Taylor* as the family name. Choose Female and the first suggestion is 戴思雅 (*Dài Sīyǎ*). Three names are shown initially. Expand the list to compare all nine. Each card includes pinyin, a character-by-character explanation and Mandarin audio when your device has a compatible voice. Save or share a bilingual PNG with your Chinese name, pinyin and character meanings. Your original input stays off the card.
 
 ## 中文
 
@@ -14,7 +14,7 @@ Find a Chinese name that carries something of your own name into Mandarin. Enter
 
 [打开名笺](https://createwithhao.github.io/app-ming-studio/) · [下载离线版](https://github.com/CreateWithHao/app-ming-studio/raw/refs/heads/main/Ming-Studio.html)
 
-**试试 Sophia Wu**。名填 Sophia，姓填 Wu，选择「女」后，首选为「吴思雅」（Wú Sīyǎ）。姓名卡默认显示三个候选，展开后可比较全部九个名字的拼音、字义和推荐理由。设备装有兼容的普通话语音时，还可以试听。保存或分享的双语姓名笺包含中文名、拼音和逐字释义，不含原名。
+**试试 Sophia Taylor**。名填 Sophia，姓填 Taylor，选择「女」后，首选为「戴思雅」（Dài Sīyǎ）。姓名卡默认显示三个候选，展开后可比较全部九个名字的拼音、字义和推荐理由。设备装有兼容的普通话语音时，还可以试听。保存或分享的双语姓名笺包含中文名、拼音和逐字释义，不含原名。
 
 ## Run locally · 本地运行
 
